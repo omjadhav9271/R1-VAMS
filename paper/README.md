@@ -79,6 +79,15 @@ Run each from `code/` with `WORKERS=4` (see below). Seeds are disjoint across sc
 | `paperB_summary.py` | quick look at a partial `paperB_baselines_results.json` (no simulation) | — | seconds |
 | `paperB_complete.py` | the single final grid (489 configs): union of the main grid, every edge extension, and the 2026-11-20 extensions to the natural limits (SW-UCB tau=1000 and c=0, TS scale=0 and gamma to 0.5, D-UCB gamma to 0.6, UCB floor to 1); no pick on a boundary. Reruns fill only missing configs | Paper B, all tables | ~25 min @20 (24-core) |
 | `paperB_final.py --complete`, `paperB_robust.py --complete` | final table and leave-one-cell-out on the complete grid | Paper B | seconds |
+| `paperB_static_alpha.py` | fairness check: static tuned over P x alpha (168 configs, alpha 0.005-1), same TUNE/EVAL seeds; `EXTRA_ALPHA`/`EXTRA_P` extend the grid, reruns fill only missing configs | Paper B §3 | ~21 min @20 |
+| `paperB_static_alpha_report.py` | bandit picks vs the P x alpha static, Holm over 108, and leave-one-cell-out with it (no simulation) -> `paperB_static_alpha_summary.json` | Paper B §3 | seconds |
+| `paperC_halving.py` | Paper C pilot (run with `.venv/bin/python`, needs scikit-learn): 81 real sklearn configs on digits / breast_cancer, successive halving and one-shot best-of-81 selection, independent vs shared validation subsamples; exact hypergeometric pivotality prediction | Paper C | 4 min |
+| `paperC_correlated.py`, `paperC_bootstrap.py` | Paper C: conditional (correlated-noise) pivotality prediction and a truth-free bootstrap audit, same 81 configs, shared validation sets | Paper C | 2.5 min / 20 s |
+| `paperC_eb.py` | Paper C: empirical-Bayes (NPMLE prior, binomial likelihood) posterior-mean correction of the reported score from one shared validation set; same samples as `paperC_bootstrap.py` | Paper C | 2 min |
+| `paperC_paired_check.py` | paired exactness test of the discrete prediction (one-shot best-of-81, independent noise) | Paper C | ~3 min |
+| (all `paperC_*.py`) | `PAPERC_DATA=covtype` runs on scikit-learn's covertype (30k subsample: 10k train / 20k pool); results go to `*_covtype.json`; trained correctness matrices cached in `paperC_cache/` | Paper C | covtype halving ~27 min at RUNS=500 |
+| `paperC_pbt.py` | Paper C: population-based training (20 MLPs, covtype, truncation selection, lr explore), reported-best bias and paired exact prediction; `RUNS`, `MS` env vars | Paper C | 7 min @20 |
+| `paperC_tables.py` | writes `paperC/tables/*.tex` from the paperC JSON results and prints every number Paper C's prose quotes (no simulation) | Paper C | seconds |
 | `paperB_attack.py` | whitewashing threat model: adversarial fraction x rule x newcomer prior n0 in {1,3,10,30,100} | Paper B §7 | 2 min @20 |
 | `paperB_tables.py` | writes `paperB/tables/*.tex` and prints every number the prose quotes; Holm-adjusts the 144 attack comparisons (no simulation) | Paper B | seconds |
 | `xcheck_bitwise.py` | new engine at defaults vs old engine (`engine_orig.py`), bitwise | — | seconds |

@@ -4,11 +4,13 @@
 set -e
 cd "$(dirname "$0")"
 FIGS=../paper_figs
-mkdir -p paperA/figures paperB/figures
+mkdir -p paperA/figures paperB/figures paperC/figures paperD/figures
 cp $FIGS/fig1_metric_divergence.pdf $FIGS/fig2_bias_churn.pdf $FIGS/fig3_ranking_inversion.pdf \
    $FIGS/fig4_vams_meanP.pdf $FIGS/fig5_pivotality.pdf paperA/figures/
 cp $FIGS/figB1_rule_vs_static.pdf $FIGS/figB2_whitewashing.pdf paperB/figures/
-for d in paperA paperB; do
+cp $FIGS/figC1_pred_vs_measured.pdf paperC/figures/
+cp $FIGS/figD1_sybil_share.pdf paperD/figures/
+for d in paperA paperB paperC paperD; do
   (cd $d && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null \
      && pdflatex -interaction=nonstopmode main >/dev/null && pdflatex -interaction=nonstopmode main > build.log \
      && ! grep -qE '^!|Overfull|undefined' build.log && echo "$d: $(grep 'Output written' build.log)") \
@@ -26,6 +28,8 @@ pack(){ # $1 dir, $2 name
 }
 pack paperA PaperA_ScoreBeforeYouSelect
 pack paperB PaperB_OptimismMustDecay
+pack paperC PaperC_ScoreThatChoseIt
+pack paperD PaperD_ForgettingDilemma
 cat > $OUT/README.md <<'TXT'
 # Deliverables
 
@@ -35,6 +39,10 @@ cat > $OUT/README.md <<'TXT'
 | `PaperA_ScoreBeforeYouSelect.zip` | Paper A, self-contained LaTeX project (upload to Overleaf as is) |
 | `PaperB_OptimismMustDecay.pdf` | Paper B, compiled |
 | `PaperB_OptimismMustDecay.zip` | Paper B, self-contained LaTeX project |
+| `PaperC_ScoreThatChoseIt.pdf` | Paper C, compiled |
+| `PaperC_ScoreThatChoseIt.zip` | Paper C, self-contained LaTeX project |
+| `PaperD_ForgettingDilemma.pdf` | Paper D (draft), compiled |
+| `PaperD_ForgettingDilemma.zip` | Paper D, self-contained LaTeX project |
 | `*_latex/` | the same projects, unzipped |
 
 **Overleaf:** New Project -> Upload Project -> choose the .zip. Compiler: pdfLaTeX, main

@@ -17,7 +17,7 @@ import numpy as np
 from scipy.special import expit
 from collections import deque
 
-MODES = ('random', 'static', 'adaptive', 'ucb', 'greedy', 'sched', 'ducb', 'swucb', 'ts')
+MODES = ('random', 'static', 'adaptive', 'ucb', 'greedy', 'sched', 'ducb', 'swucb', 'ts', 'cducb', 'bob')
 # alpha_floor interpolates the estimator's memory:
 #   0.0  -> a_t = 1/n   : convergent sample mean (infinite memory)
 #   f>0  -> a_t = max(1/n, f) : sample mean early, then fixed-alpha EMA (memory ~1/f)
@@ -31,6 +31,14 @@ MODES = ('random', 'static', 'adaptive', 'ucb', 'greedy', 'sched', 'ducb', 'swuc
 #   ts    -- Gaussian Thompson sampling on the discounted statistics (gamma=1: plain mean):
 #            score = S/N + ts_scale*z/sqrt(N), z~N(0,1). ts_scale ~ noise sd V is the
 #            flat-prior posterior; it is tuned like c.
+#   cducb -- change-detection UCB (Paper B baseline): undiscounted D-UCB statistics, plus a
+#            two-window mean-shift test per participant (M-UCB, Cao et al. 2019, applied per arm
+#            as in CUSUM-UCB, Liu et al. 2018): once a participant has cd_w observations, if the
+#            means of the older and newer halves of its last cd_w differ by more than cd_b, its
+#            statistics reset (it becomes unseen, so it is re-explored).
+#   bob   -- Bandit-over-Bandits (Cheung et al. 2019) over D-UCB: in blocks of bob_H epochs an
+#            EXP3 meta-learner picks the discount gamma from bob_gammas, rewarded by the block's
+#            mean M1; with bob_restart the base statistics restart at each block (as in BOB).
 # Whitewashing threat model (Paper B, paperB_attack.py):
 #   adv_frac  -- each identity (initial pool and arrivals) is adversarial with this probability,
 #                drawn from a separate stream so adv_frac=0 leaves every run bitwise unchanged.
@@ -98,7 +106,10 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
         P_min=10.0, P_max=40.0, k=None, window=50,
         c_ucb=0.3, ou_theta=0.0, alpha_floor=0.0, sched=None, form='sigmoid', seed=42,
         gamma=1.0, sw_tau=100, ts_scale=0.2,
-        adv_frac=0.0, adv_Q=0.0, prior_n0=0.0, stats=None, noise='gauss'):
+        adv_frac=0.0, adv_Q=0.0, prior_n0=0.0, stats=None, noise='gauss',
+        cd_w=20, cd_b=0.3, bob_H=50, bob_gammas=(0.6, 0.75, 0.85, 0.9, 0.95, 0.99, 1.0), bob_restart=True,
+        atk='none', atk_frac=0.0, milk_hi=0.4, milk_lo=0.0, milk_margin=0.05, flood_rate=0.0, flood_Q=0.0,
+        copy_eps=0.0, dedup_d=0, dedup_tol=1e-6, evict_n=0, evict_gap=0.1):
 
     rng = np.random.default_rng(seed)
     if noise == 'gauss':
@@ -132,9 +143,25 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
     adv = adv_rng.random(n) < adv_frac if attack else np.zeros(n, dtype=bool)
     Q_med[adv] = adv_Q
     adv_share = np.full(Nepochs, np.nan)
+    obs_honest = np.full(Nepochs, np.nan)
+    strat = atk in ('milk', 'copy', 'flood')
+    atk_rng = np.random.default_rng([seed, 3]) if strat else None
+    if atk in ('milk', 'copy'):
+        adv = atk_rng.random(n) < atk_frac
+    birth = np.zeros(n, dtype=np.int64)          # epoch of joining (dedup removes the younger)
+    match_run = np.zeros(n, dtype=np.int64)
+    partner = np.full(n, -1, dtype=np.int64)
+    copy_target = -1
+    cutoff = np.inf                              # last selection cutoff (public ranking)
 
     use_mean = mode in ('ucb', 'greedy')
-    use_bandit = mode in ('ducb', 'swucb', 'ts')
+    use_bandit = mode in ('ducb', 'swucb', 'ts', 'cducb', 'bob')
+    cdbuf = [[] for _ in range(n)] if mode == 'cducb' else None
+    if mode == 'bob':
+        bob_rng = np.random.default_rng([seed, 2])
+        bK = len(bob_gammas); bW = np.ones(bK); bBlocks = int(np.ceil(Nepochs / bob_H))
+        bG = min(1.0, np.sqrt(bK * np.log(bK) / ((np.e - 1) * bBlocks))) if bK > 1 else 1.0
+        bArm, bP, bSum, bCnt, gamma_cur = 0, np.full(bK, 1.0 / bK), 0.0, 0, float(bob_gammas[0])
     bN = np.zeros(n)                         # discounted / windowed observation count
     bS = np.zeros(n)                         # discounted / windowed sum of observations
     swbuf = deque()                          # swucb: (act_idx, T_act) of the last sw_tau epochs
@@ -153,9 +180,20 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
     ia = np.flatnonzero(alive)
     active[rng.choice(ia, size=min(Nact, ia.size), replace=False)] = True
 
+    def _est_vec(ix):
+        # the rule's point estimate (no exploration bonus), visible through the public ranking
+        if use_bandit:
+            return np.where(bN[ix] > 0, bS[ix] / np.maximum(bN[ix], 1e-12), -np.inf)
+        return np.where(np.isnan(Q_est[ix]), -np.inf, Q_est[ix])
+
     def join(Q_new, adv_new, life_new, seed_est):
         # append fresh identities; bandit statistics start empty or at the newcomer prior
-        nonlocal Q_med, Q_est, n_obs, bN, bS, alive, active, lifetime, adv
+        nonlocal Q_med, Q_est, n_obs, bN, bS, alive, active, lifetime, adv, birth, match_run, partner
+        birth = np.concatenate([birth, np.full(Q_new.size, i, dtype=np.int64)])
+        match_run = np.concatenate([match_run, np.zeros(Q_new.size, dtype=np.int64)])
+        partner = np.concatenate([partner, np.full(Q_new.size, -1, dtype=np.int64)])
+        if cdbuf is not None:
+            cdbuf.extend([] for _ in range(Q_new.size))
         k = Q_new.size
         n0 = prior_n0 if use_bandit else 0.0
         Q_med = np.concatenate([Q_med, Q_new])
@@ -173,6 +211,8 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
             Q_med += ou_theta * (mu_Q - Q_med) + ou_step * rng.standard_normal(Q_med.size)
             if attack:
                 Q_med[adv] = adv_Q
+            if atk == 'flood':
+                Q_med[adv] = flood_Q
 
         ia = np.flatnonzero(alive)
         if ia.size == 0:
@@ -183,10 +223,45 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
         if act_idx.size == 0:
             continue
 
+        if atk == 'milk':
+            mk = act_idx[adv[act_idx]]
+            if mk.size:
+                own = _est_vec(mk)
+                Q_med[mk] = np.where(own - cutoff > milk_margin, milk_lo, milk_hi)
         T_act = draw(Q_med[act_idx])
+        if atk == 'copy':
+            ck = adv[act_idx]
+            if ck.any():
+                if copy_target >= 0 and active[copy_target] and alive[copy_target]:
+                    tv = T_act[np.searchsorted(act_idx, copy_target)]
+                    T_act[ck] = tv + copy_eps * atk_rng.standard_normal(int(ck.sum()))
+                else:
+                    T_act[ck] = draw(np.full(int(ck.sum()), flood_Q))
+        if strat:
+            hk = ~adv[act_idx]
+            obs_honest[i] = float(T_act[hk].mean()) if hk.any() else np.nan
+        if dedup_d > 0 and act_idx.size > 1:
+            srt = np.argsort(T_act); ga = np.diff(T_act[srt]) <= dedup_tol
+            nb = np.full(act_idx.size, -1, dtype=np.int64)
+            nb[srt[1:][ga]] = act_idx[srt[:-1][ga]]; nb[srt[:-1][ga]] = act_idx[srt[1:][ga]]
+            same = (nb >= 0) & (nb == partner[act_idx])
+            match_run[act_idx] = np.where(same, match_run[act_idx] + 1, np.where(nb >= 0, 1, 0))
+            partner[act_idx] = nb
         std_T = float(T_act.std()) if T_act.size > 1 else 0.0
         S_hist[i] = std_T
         obs_A[i]  = float(T_act.mean())
+        if mode == 'bob':
+            if i % bob_H == 0:
+                if i > 0:                                   # EXP3 update with last block's reward
+                    r = float(np.clip(bSum / max(bCnt, 1), 0.0, 1.0))
+                    bW[bArm] *= np.exp(bG * r / (bP[bArm] * bK))
+                    bW /= bW.max()
+                bP = (1 - bG) * bW / bW.sum() + bG / bK
+                bArm = int(bob_rng.choice(bK, p=bP)); gamma_cur = float(bob_gammas[bArm])
+                bSum, bCnt = 0.0, 0
+                if bob_restart and i > 0:
+                    bN[:] = 0.0; bS[:] = 0.0
+            bSum += obs_A[i]; bCnt += 1
         lat_A     = float(Q_med[act_idx].mean())
 
         if mode == 'random':
@@ -218,9 +293,20 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
                     old_idx, old_T = swbuf.popleft()
                     bN[old_idx] -= 1.0
                     bS[old_idx] -= old_T
+            elif mode == 'cducb':
+                bN[act_idx] += 1.0
+                bS[act_idx] += T_act
+                h = cd_w // 2
+                for j, t in zip(act_idx, T_act):
+                    b = cdbuf[j]; b.append(float(t))
+                    if len(b) > cd_w:
+                        del b[0]
+                    if len(b) == cd_w and abs(np.mean(b[h:]) - np.mean(b[:h])) > cd_b:
+                        bN[j] = 0.0; bS[j] = 0.0; cdbuf[j] = []
             else:
-                bN *= gamma
-                bS *= gamma
+                g_use = gamma_cur if mode == 'bob' else gamma
+                bN *= g_use
+                bS *= g_use
                 bN[act_idx] += 1.0
                 bS[act_idx] += T_act
             n_obs[act_idx] += 1
@@ -261,7 +347,7 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
             seen = Nj > (0.5 if mode == 'swucb' else 0.0)
             Ns = np.where(seen, Nj, 1.0)
             est = bS[order] / Ns
-            if mode == 'ducb':
+            if mode in ('ducb', 'cducb', 'bob'):
                 score = est + c_ucb * np.sqrt(np.log(max(float(bN.sum()), np.e)) / Ns)
             elif mode == 'swucb':
                 score = est + c_ucb * np.sqrt(np.log(min(i + 2.0, sw_tau + 1.0)) / Ns)
@@ -289,6 +375,24 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
                                                new_active, alpha, alpha_floor, c_ucb, i, noise, V)
         active[:] = False
         active[new_active] = True
+        if dedup_d > 0:
+            flag = act_idx[match_run[act_idx] >= dedup_d]
+            if flag.size > 1:
+                # a copier submits after seeing the original, so timestamps identify it; an
+                # honest coincidence (no copier among the matches) removes the younger identity
+                kill = flag[adv[flag]] if adv[flag].any() else flag[flag != flag[np.argmin(birth[flag])]]
+                alive[kill] = False; active[kill] = False; match_run[kill] = 0
+        if evict_n > 0:
+            cand = ia[~active[ia] & (n_obs[ia] >= evict_n)]
+            if cand.size:
+                bad = cand[_est_vec(cand) < target_inactive - evict_gap]
+                alive[bad] = False
+        if atk == 'milk':
+            ev = _est_vec(new_active); cutoff = float(ev[np.isfinite(ev)].min()) if np.isfinite(ev).any() else np.inf
+        if atk == 'copy':
+            hon = act_idx[~adv[act_idx]]
+            src = Q_est if not use_bandit else np.where(bN > 0, bS / np.maximum(bN, 1e-12), -np.inf)
+            copy_target = int(hon[np.nanargmax(src[hon])]) if hon.size and np.isfinite(np.nanmax(src[hon])) else -1
 
         # realised quality of the NEW active set (fresh draw for newly promoted)
         obs = np.empty(new_active.size, dtype=float)
@@ -325,17 +429,27 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
             alive[dead] = False
             active[dead] = False
 
+        # ---------------- Sybil flooding ----------------
+        if atk == 'flood':
+            nf = atk_rng.poisson(flood_rate)
+            if nf > 0:
+                lf = atk_rng.geometric(p_safe, nf) if pattr > 0 else np.full(nf, 10 ** 8)
+                join(np.full(nf, flood_Q), np.ones(nf, dtype=bool), lf.astype(np.int64), target_inactive)
+
         # ---------------- growth ----------------
         n_new = rng.poisson(pgrowth)
         if n_new > 0:
             Q_new = rng.normal(mu_Q, sigma_Q, n_new)
             a_new = adv_rng.random(n_new) < adv_frac if attack else np.zeros(n_new, dtype=bool)
             Q_new[a_new] = adv_Q
+            if atk in ('milk', 'copy'):
+                a_new = atk_rng.random(n_new) < atk_frac
             nl = rng.geometric(p_safe, n_new) if pattr > 0 else np.full(n_new, 10 ** 8)
             join(Q_new, a_new, nl.astype(np.int64), target_inactive)
 
     if stats is not None:
         stats['adv_share'] = adv_share
+        stats['obs_honest'] = obs_honest
         if want_pivot:
             stats['pivot_bias'] = piv_bias
             stats['pivot_audit'] = piv_audit

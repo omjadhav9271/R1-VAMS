@@ -1,0 +1,80 @@
+{
+ "covtype|oneshot|m=50": {
+  "setting": "oneshot",
+  "m": 50,
+  "k": 1,
+  "true_bias": 0.07474879999999999,
+  "true_se": 0.002393229716109203,
+  "boot_bias": 0.0498058,
+  "boot_se": 0.0005576137722096862,
+  "reported": 0.82236,
+  "corrected": 0.7725542000000001,
+  "true_of_selected": 0.7476111999999999,
+  "corr_runwise": -0.4887277100909729
+ },
+ "covtype|oneshot|m=100": {
+  "setting": "oneshot",
+  "m": 100,
+  "k": 1,
+  "true_bias": 0.04437819999999999,
+  "true_se": 0.0017260155993554741,
+  "boot_bias": 0.0356441,
+  "boot_se": 0.00037960017513949043,
+  "reported": 0.8001999999999999,
+  "corrected": 0.7645559000000001,
+  "true_of_selected": 0.7558218,
+  "corr_runwise": -0.3980124719705255
+ },
+ "covtype|oneshot|m=300": {
+  "setting": "oneshot",
+  "m": 300,
+  "k": 1,
+  "true_bias": 0.018039533333333305,
+  "true_se": 0.0010684237609192833,
+  "boot_bias": 0.017006800000000002,
+  "boot_se": 0.00024835014439204627,
+  "reported": 0.7845733333333332,
+  "corrected": 0.7675665333333334,
+  "true_of_selected": 0.7665337999999999,
+  "corr_runwise": -0.22615596181931663
+ },
+ "covtype|oneshot|m=1000": {
+  "setting": "oneshot",
+  "m": 1000,
+  "k": 1,
+  "true_bias": 0.005348999999999989,
+  "true_se": 0.0005577900119173793,
+  "boot_bias": 0.005398830000000001,
+  "boot_se": 0.00012281182537159135,
+  "reported": 0.7797160000000001,
+  "corrected": 0.77431717,
+  "true_of_selected": 0.7743669999999998,
+  "corr_runwise": -0.3810528031640169
+ },
+ "covtype|halving r0|m=10": {
+  "setting": "halving r0",
+  "m": 10,
+  "k": 27,
+  "true_bias": 0.09367661111111113,
+  "true_se": 0.004335713909550796,
+  "boot_bias": 0.049006037037037035,
+  "boot_se": 0.0008817923238047411,
+  "reported": 0.8085259259259259,
+  "corrected": 0.759519888888889,
+  "true_of_selected": 0.7148493148148147,
+  "corr_runwise": -0.3237725696428305
+ },
+ "covtype|halving r0|m=30": {
+  "setting": "halving r0",
+  "m": 30,
+  "k": 27,
+  "true_bias": 0.049182496296296334,
+  "true_se": 0.0026344790627342318,
+  "boot_bias": 0.03215518518518519,
+  "boot_se": 0.00034718171227603477,
+  "reported": 0.7732074074074075,
+  "corrected": 0.7410522222222223,
+  "true_of_selected": 0.7240249111111111,
+  "corr_runwise": -0.29160969913076934
+ }
+}

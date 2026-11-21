@@ -1,71 +1,56 @@
 This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
-The style file: ACM-Reference-Format.bst
+The style file: IEEEtran.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: refs.bib
-Reallocated singl_function (elt_size=4) to 100 items from 50.
-Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
-Reallocated global_strs (elt_size=200001) to 20 items from 10.
-Reallocated glb_str_end (elt_size=4) to 20 items from 10.
-Reallocated singl_function (elt_size=4) to 100 items from 50.
-Warning--empty publisher in agarwal2021precipice
-Warning--empty address in agarwal2021precipice
-Warning--page numbers missing in both pages and numpages fields in agarwal2021precipice
-Warning--empty publisher in chen2013combinatorial
-Warning--empty address in chen2013combinatorial
-Warning--empty publisher in gilad2017algorand
-Warning--empty address in gilad2017algorand
-Warning--empty publisher in henderson2018deep
-Warning--empty address in henderson2018deep
-Warning--page numbers missing in both pages and numpages fields in henderson2018deep
-Warning--empty publisher in nie2018adaptive
-Warning--empty address in nie2018adaptive
-Warning--page numbers missing in both pages and numpages fields in nie2018adaptive
-Warning--empty publisher in shin2019bias
-Warning--empty address in shin2019bias
-Warning--page numbers missing in both pages and numpages fields in shin2019bias
-You've used 18 entries,
-            5981 wiz_defined-function locations,
-            1581 strings with 21568 characters,
-and the built_in function-call counts, 21783 in all, are:
-= -- 3075
-> -- 638
-< -- 0
-+ -- 214
-- -- 220
-* -- 1466
-:= -- 1980
-add.period$ -- 88
-call.type$ -- 18
-change.case$ -- 132
-chr.to.int$ -- 18
-cite$ -- 34
-duplicate$ -- 1905
-empty$ -- 1346
-format.name$ -- 276
-if$ -- 5572
-int.to.chr$ -- 2
-int.to.str$ -- 1
-missing$ -- 78
-newline$ -- 182
-num.names$ -- 126
-pop$ -- 764
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
+You've used 19 entries,
+            4087 wiz_defined-function locations,
+            935 strings with 11341 characters,
+and the built_in function-call counts, 15871 in all, are:
+= -- 1293
+> -- 397
+< -- 145
++ -- 218
+- -- 68
+* -- 775
+:= -- 2342
+add.period$ -- 38
+call.type$ -- 19
+change.case$ -- 22
+chr.to.int$ -- 330
+cite$ -- 19
+duplicate$ -- 1112
+empty$ -- 1222
+format.name$ -- 83
+if$ -- 3699
+int.to.chr$ -- 0
+int.to.str$ -- 19
+missing$ -- 197
+newline$ -- 80
+num.names$ -- 19
+pop$ -- 431
 preamble$ -- 1
-purify$ -- 276
-quote$ -- 0
-skip$ -- 664
+purify$ -- 0
+quote$ -- 2
+skip$ -- 1236
 stack$ -- 0
-substring$ -- 1631
-swap$ -- 188
-text.length$ -- 0
+substring$ -- 795
+swap$ -- 941
+text.length$ -- 35
 text.prefix$ -- 0
-top$ -- 0
-type$ -- 372
-warning$ -- 16
-while$ -- 124
-width$ -- 0
-write$ -- 376
-(There were 16 warnings)
+top$ -- 5
+type$ -- 19
+warning$ -- 0
+while$ -- 75
+width$ -- 21
+write$ -- 213

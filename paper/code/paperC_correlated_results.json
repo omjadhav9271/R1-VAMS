@@ -1,0 +1,182 @@
+{
+ "digits|oneshot|m=50|indep": {
+  "setting": "oneshot",
+  "m": 50,
+  "k": 1,
+  "regime": "indep",
+  "bias": 0.04245884315906563,
+  "se": 0.0004272247632917792,
+  "pred_conditional": 0.12058634711760688,
+  "pred_independent": 0.12058634711760688
+ },
+ "digits|oneshot|m=50|shared": {
+  "setting": "oneshot",
+  "m": 50,
+  "k": 1,
+  "regime": "shared",
+  "bias": 0.030769855394883194,
+  "se": 0.0005475526541155027,
+  "pred_conditional": 0.09508858718461022,
+  "pred_independent": 0.1912151368728289
+ },
+ "digits|oneshot|m=100|indep": {
+  "setting": "oneshot",
+  "m": 100,
+  "k": 1,
+  "regime": "indep",
+  "bias": 0.029506284760845384,
+  "se": 0.0003489815144684044,
+  "pred_conditional": 0.04832384276830445,
+  "pred_independent": 0.04832384276830445
+ },
+ "digits|oneshot|m=100|shared": {
+  "setting": "oneshot",
+  "m": 100,
+  "k": 1,
+  "regime": "shared",
+  "bias": 0.020421390433815332,
+  "se": 0.0004172128584012478,
+  "pred_conditional": 0.036659937253223106,
+  "pred_independent": 0.08438349556741248
+ },
+ "digits|oneshot|m=300|indep": {
+  "setting": "oneshot",
+  "m": 300,
+  "k": 1,
+  "regime": "indep",
+  "bias": 0.011892309974045227,
+  "se": 0.000224671297038901,
+  "pred_conditional": 0.012121573558134618,
+  "pred_independent": 0.012121573558134618
+ },
+ "digits|oneshot|m=300|shared": {
+  "setting": "oneshot",
+  "m": 300,
+  "k": 1,
+  "regime": "shared",
+  "bias": 0.006721179087875402,
+  "se": 0.0002553878433029841,
+  "pred_conditional": 0.00753774103060034,
+  "pred_independent": 0.01927644439559067
+ },
+ "digits|halving r0|m=10|indep": {
+  "setting": "halving r0",
+  "m": 10,
+  "k": 27,
+  "regime": "indep",
+  "bias": 0.0640917686318131,
+  "se": 0.00031798271193481,
+  "pred_conditional": 0.056119782386651676,
+  "pred_independent": 0.056119782386651676
+ },
+ "digits|halving r0|m=10|shared": {
+  "setting": "halving r0",
+  "m": 10,
+  "k": 27,
+  "regime": "shared",
+  "bias": 0.041741634738186435,
+  "se": 0.0012701284673683538,
+  "pred_conditional": 0.03992126865104926,
+  "pred_independent": 0.05638052137492285
+ },
+ "digits|halving r0|m=30|indep": {
+  "setting": "halving r0",
+  "m": 30,
+  "k": 27,
+  "regime": "indep",
+  "bias": 0.027749613425067734,
+  "se": 0.0002165186381985531,
+  "pred_conditional": 0.028648907646260574,
+  "pred_independent": 0.028648907646260574
+ },
+ "digits|halving r0|m=30|shared": {
+  "setting": "halving r0",
+  "m": 30,
+  "k": 27,
+  "regime": "shared",
+  "bias": 0.018115872231148442,
+  "se": 0.0007837090002465228,
+  "pred_conditional": 0.017576888764659942,
+  "pred_independent": 0.025725291671213277
+ },
+ "breast_cancer|oneshot|m=50|indep": {
+  "setting": "oneshot",
+  "m": 50,
+  "k": 1,
+  "regime": "indep",
+  "bias": 0.04309298245614035,
+  "se": 0.0005355736218456069,
+  "pred_conditional": 0.14332711943753165,
+  "pred_independent": 0.14332711943753165
+ },
+ "breast_cancer|oneshot|m=50|shared": {
+  "setting": "oneshot",
+  "m": 50,
+  "k": 1,
+  "regime": "shared",
+  "bias": 0.02608982456140349,
+  "se": 0.0006434395202837529,
+  "pred_conditional": 0.11914703535126045,
+  "pred_independent": 0.26298523683228636
+ },
+ "breast_cancer|oneshot|m=100|indep": {
+  "setting": "oneshot",
+  "m": 100,
+  "k": 1,
+  "regime": "indep",
+  "bias": 0.023747894736842082,
+  "se": 0.00044005878954656366,
+  "pred_conditional": 0.03650683595015024,
+  "pred_independent": 0.03650683595015024
+ },
+ "breast_cancer|oneshot|m=100|shared": {
+  "setting": "oneshot",
+  "m": 100,
+  "k": 1,
+  "regime": "shared",
+  "bias": 0.011895789473684169,
+  "se": 0.0004362701193741484,
+  "pred_conditional": 0.020102139243351264,
+  "pred_independent": 0.07644014179176863
+ },
+ "breast_cancer|halving r0|m=10|indep": {
+  "setting": "halving r0",
+  "m": 10,
+  "k": 27,
+  "regime": "indep",
+  "bias": 0.05793593242365171,
+  "se": 0.00011972445614463708,
+  "pred_conditional": 0.057661311255790056,
+  "pred_independent": 0.057661311255790056
+ },
+ "breast_cancer|halving r0|m=10|shared": {
+  "setting": "halving r0",
+  "m": 10,
+  "k": 27,
+  "regime": "shared",
+  "bias": 0.03703560753736187,
+  "se": 0.0011626700938616918,
+  "pred_conditional": 0.034192185799459006,
+  "pred_independent": 0.06090245751619563
+ },
+ "breast_cancer|halving r0|m=30|indep": {
+  "setting": "halving r0",
+  "m": 30,
+  "k": 27,
+  "regime": "indep",
+  "bias": 0.03534470435347615,
+  "se": 0.00013811522791803342,
+  "pred_conditional": 0.0344649597793164,
+  "pred_independent": 0.0344649597793164
+ },
+ "breast_cancer|halving r0|m=30|shared": {
+  "setting": "halving r0",
+  "m": 30,
+  "k": 27,
+  "regime": "shared",
+  "bias": 0.02286803118908375,
+  "se": 0.0007852579273951362,
+  "pred_conditional": 0.02134911345239399,
+  "pred_independent": 0.03236371395984757
+ }
+}

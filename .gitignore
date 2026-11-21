@@ -22,3 +22,5 @@ paper/code/logs/*.bak.json
 paper/paper*/build.log
 # unzipped copies of the Overleaf zips (the zips and PDFs in deliverables/ are tracked)
 deliverables/*_latex/
+paper/code/paperC_cache/
+*.bak_2026-11-21

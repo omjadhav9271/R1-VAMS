@@ -6,6 +6,10 @@
 | `PaperA_ScoreBeforeYouSelect.zip` | Paper A, self-contained LaTeX project (upload to Overleaf as is) |
 | `PaperB_OptimismMustDecay.pdf` | Paper B, compiled |
 | `PaperB_OptimismMustDecay.zip` | Paper B, self-contained LaTeX project |
+| `PaperC_ScoreThatChoseIt.pdf` | Paper C, compiled |
+| `PaperC_ScoreThatChoseIt.zip` | Paper C, self-contained LaTeX project |
+| `PaperD_ForgettingDilemma.pdf` | Paper D (draft), compiled |
+| `PaperD_ForgettingDilemma.zip` | Paper D, self-contained LaTeX project |
 | `*_latex/` | the same projects, unzipped |
 
 **Overleaf:** New Project -> Upload Project -> choose the .zip. Compiler: pdfLaTeX, main
