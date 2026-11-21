@@ -46,9 +46,10 @@ Packaged deliverables: `deliverables/` (PDFs + Overleaf zips), rebuilt by `paper
 State: all four papers build in IEEE format and are packaged in `deliverables/`
 (A 9 pp, B 7 pp, C 5 pp, D 4 pp). Work committed on branch `wip-2026-11-21` (not pushed).
 
-1. **Paper B baselines, grid round 2** was left running (`paper/code/logs/paperB_cd_bob_ext2.log`,
-   ~12 min/cell, expected done ~17:40 IST Sat). It checkpoints per cell. If it did not finish
-   (PC off), rerun the same command; it resumes and runs only missing configs:
+1. **Paper B baselines, grid round 2** was STOPPED by the user at 15:45 IST Sat after 5 of 12
+   cells (Fixed|0.0, Growing|0.0, Shrinking|0.0, Evolving|0.0, Fixed|0.02; saved in
+   paperB_cd_bob_results.json, ~8-12 min per remaining cell, ~1-1.5 h left). Rerun the same
+   command; it resumes and runs only the missing configs of the remaining cells:
    `cd paper/code && EXTRA_CD_C=0.7,1.0,1.5 EXTRA_CD_W=4,80,160 EXTRA_CD_B=0.05,0.8,1.2,2.0
    EXTRA_BOB_C=0,0.005 EXTRA_BOB_H=1,2,3,5 WORKERS=20 nice python3 paperB_cd_bob.py`
    Then round 3: add window 1000 (= never fills = no detection, a NATURAL limit: add
