@@ -56,6 +56,10 @@ if __name__ == '__main__':
                 d['best'] = {}
                 for f in FAMS:
                     best = max((k for k in GRID if k.startswith(f + '|')), key=lambda k: np.mean(d['tune'][k]))
+                    # bitwise-identical tune results (e.g. a threshold the detector never reaches) are the
+                    # same rule; among them take an interior configuration so the edge check is meaningful
+                    ties = [k for k in GRID if k.startswith(f + '|') and d['tune'][k] == d['tune'][best]]
+                    best = next((k for k in ties if not on_edge(k)), best)
                     if best not in d['eval']: d['eval'][best] = go(name, th, GRID[best], B.EVAL).tolist()
                     d['best'][f] = best
                 print(f"{cell:<16} " + "  ".join(f"{f}: {d['best'][f].split('|')[1]}{' [EDGE]' if on_edge(d['best'][f]) else ''}"

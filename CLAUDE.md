@@ -49,11 +49,19 @@ natural limit; log `logs/paperB_cd_bob_ext3.log`, WORKERS=18). `paperD_evasion.p
 pairwise detectors and relaunched (log `logs/paperD_evasion2.log`). Step 2 DONE: evasion
 arms race in Paper D (Table evasion: exact match evaded by any noise; pairwise tol .05 holds to
 eps .02, tol .1 to eps .05 = V/4; tol .1 costs 2.2-2.4% of gap in Fixed|0 only). Paper D now 5 pp.
-Step 1: B grid still running; then ONE more short pass adding w=2 (natural, already in NATURAL):
-same command with EXTRA_CD_W=2,4,80,160,1000.
+Step 1 DONE: B baselines grid final (1116 configs; passes ext3-ext5: w=2,1000 natural, c up to 3;
+pick tie-break: among bitwise-identical tune results take an interior config). No pick on an edge.
+Final command: `EXTRA_CD_C=0.7,1.0,1.5,2.0,3.0 EXTRA_CD_W=2,4,80,160,1000 EXTRA_CD_B=0.05,0.8,1.2,2.0
+EXTRA_BOB_C=0,0.005 EXTRA_BOB_H=1,2,3,5 python3 paperB_cd_bob.py`. Report writes
+paperB/tables/baselines.tex. In Paper B (Sec. deploy, "Two adaptive baselines" + Table baselines,
+abstract + contribution 3): CD-UCB = D-UCB without drift (4/4 equiv), loses to D-UCB 7/8 drift
+(15-78% of gap; resets need observations, so not staleness-aware); BoB equiv static 8/8 drift,
+never beats D-UCB, loses 6/12; deployed BoB 13.3 vs D-UCB 12.0 (static 13.6 on extended base).
+Refs liu2018cusum, cao2019mucb, cheung2019bob verified. Paper B still 7 pp.
+NEXT: ask user for IEEE venue (page limits); Paper A 50->200-seed tables; optional LLM expt (Paper C).
 
 State: all four papers build in IEEE format and are packaged in `deliverables/`
-(A 9 pp, B 7 pp, C 5 pp, D 4 pp). Work committed on branch `wip-2026-11-21` (not pushed).
+(A 9 pp, B 7 pp, C 5 pp, D 5 pp). Work committed on branch `wip-2026-11-21` (not pushed).
 
 1. **Paper B baselines, grid round 2** was STOPPED by the user at 15:45 IST Sat after 5 of 12
    cells (Fixed|0.0, Growing|0.0, Shrinking|0.0, Evolving|0.0, Fixed|0.02; saved in
@@ -78,7 +86,7 @@ State: all four papers build in IEEE format and are packaged in `deliverables/`
 3. Then rebuild: `paper/build_all.sh`.
 4. Still open for all papers: the target IEEE venue (page limits, double-blind?) -- ask the user.
    Paper A: fit to page limit, rerun older 50-seed tables at 200 seeds. Paper C: optional LLM
-   best-of-n (needs user's API key + consent). Paper D: verify chae2015onoff first names.
+   best-of-n (needs user's API key + consent).
 
 ## Agenda: FOUR separate conference papers (user's decision, 2026-11-21)
 
@@ -121,9 +129,8 @@ selection with theory + manipulation (extends B); not started.
   log(n Delta^2/c^2)/log(1/g)] (logarithmic). Example numbers checked (2.7e5 vs 35 epochs).
 - **Paper D** -- `paper/paperD/main.tex`, *The Forgetting Dilemma*, 4-page IEEE draft, clean
   build, packaged. Fig. D1 (`paperD_staleness.py` + `paperD_figures.py`), tables from
-  `paperD_report.py`, copycat residual check `paperD_smallpool.py`. Verify before submission:
-  chae2015onoff first names (Younghun / Lisa Cingiser / Yan Lindsay are from memory; title,
-  journal, year verified). Open: adaptive attackers; an economic identity-cost model.
+  `paperD_report.py`, copycat residual check `paperD_smallpool.py`. chae2015onoff fully verified
+  (names, vol 26(4) pp 1178-1191, DOI 10.1109/TPDS.2014.2317719; 2026-11-23). Open: adaptive attackers; an economic identity-cost model.
 
 ## Paper C pilot (2026-11-21)
 

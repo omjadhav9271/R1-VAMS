@@ -45,6 +45,8 @@ loses to tuned percentile sortition in $7$ of $8$ drift settings, by up to
 $73\%$, even with a forgetting estimator. Discounted UCB, whose count decays, never
 loses. Deployed with a single configuration and no knowledge of the drift rate, it is
 never worse than, and in $4$ of $12$ settings better than, the best single percentile.
+Change-detection UCB, which resets only after observing a shift, fails under drift like
+UCB, and Bandit-over-Bandits never beats Discounted UCB.
 Infinite optimism for new identities invites whitewashing, and without a defence every
 rule we test loses to percentile sortition under attack. A newcomer prior set at the
 percentile that merit sortition already imputes makes Discounted UCB never worse than
@@ -97,8 +99,9 @@ shows why: a participant UCB knows well waits exponentially long in its observat
 re-examined, against logarithmically long under D-UCB.
 \item Discounted UCB never loses to tuned percentile sortition. Deployed with one
 configuration chosen without knowledge of the pool or the drift rate, it is
-never worse, and in $4$ of $12$ settings better, than the best single $P$
-(Section~\ref{sec:deploy}).
+never worse, and in $4$ of $12$ settings better, than the best single $P$.
+Change-detection UCB and Bandit-over-Bandits, tuned the same way, do not beat it in any
+setting (Section~\ref{sec:deploy}).
 \item Uncertainty-directed rules give new identities unbounded optimism, which a
 whitewashing participant can exploit: undefended, every one of them loses to percentile
 sortition under attack. A newcomer prior at the very percentile that merit sortition already
@@ -357,6 +360,40 @@ $c=0.05,\gamma=0.9$, six folds each), so it is a stable recommendation rather th
 one. TS loses once and is inconclusive once. SW-UCB loses in $7$ settings, including three
 without drift, because its drift-agnostic window ($\tau=10$ or $25$) forgets too fast there.
 UCB loses in $6$, all of them under drift.
+
+\paragraph*{Two adaptive baselines} Two further non-stationary families answer the
+objection that D-UCB is simply the best of a weak field. \emph{Change-detection UCB}
+(CD-UCB) keeps undiscounted statistics and resets a participant's when the means of the two
+halves of its last $w$ observations differ by more than $b$, in the style of
+CUSUM-UCB~\cite{liu2018cusum} and M-UCB~\cite{cao2019mucb}. \emph{Bandit-over-Bandits}
+(BoB)~\cite{cheung2019bob} learns the forgetting rate online: EXP3 chooses D-UCB's
+discount $\gamma\in\{0.6,\dots,1\}$ for each block of $H$ epochs. Both are tuned
+under the same protocol (grids over $c\times w\times b$ and $c\times H\times$restart,
+extended until no choice is on a boundary other than a natural limit;
+$1116$ configurations) and compared on the same evaluation seeds, Holm-adjusted over
+their $48$ comparisons (Table~\ref{tab:baselines}).
+
+\begin{table}[t]\centering\footnotesize
+\caption{The two adaptive baselines. Win/loss/equivalent/inconclusive counts against tuned
+percentile sortition and against D-UCB over the $4$ cells without drift and the $8$ with
+drift (paired, $100$ evaluation seeds, Holm over $48$). Right: leave-one-cell-out regret
+(\% of gap), recomputed with the new families included in the per-cell best, which moves
+percentile sortition's mean from $13.5$ to $13.6$.}
+\label{tab:baselines}
+\setlength{\tabcolsep}{3pt}
+\input{tables/baselines}
+\end{table}
+
+CD-UCB confirms the staleness argument rather than escaping it. Without drift it beats tuned
+percentile sortition in all four pools and is equivalent to D-UCB in all four. Under drift it
+loses to D-UCB in $7$ of $8$ settings, by $15$--$78\%$ of the gap. A reset needs
+observations that reveal the shift, and a participant that is not selected produces none, so
+its uncertainty does not regrow while it is unobserved: CD-UCB is not staleness-aware in our
+sense, and it fails like UCB. BoB is equivalent to tuned percentile sortition in all $8$ drift
+settings but never beats D-UCB, and loses to it in all $4$ stationary pools and $2$ drift
+settings, by $3$--$12\%$ of the gap: learning $\gamma$ online costs more than fixing a
+good one. Deployed with one configuration, BoB's mean regret is $13.3\%$ against D-UCB's
+$12.0\%$, with $1$ loss against percentile sortition to D-UCB's none.
 
 % ===========================================================================
 \section{Threat Model: Whitewashing}

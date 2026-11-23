@@ -73,3 +73,25 @@ for f in FAMS:
         dep[f] = dict(mean=float(np.mean(rg)), worst=float(max(rg)))
     print(line)
 json.dump(dict(cells=summ, deploy=dep), open('paperB_cd_bob_summary.json', 'w'), indent=1)
+
+# ---------------- Table: the two additional baselines ----------------
+import os
+TAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'paperB', 'tables')
+NAME = {'static': 'static', 'ducb': 'D-UCB', 'cducb': 'CD-UCB', 'bob': 'BoB'}
+def wl(v): return '/'.join(str(v.count(x)) for x in ('WIN', 'LOSS', 'equiv', 'inconc'))
+L = [r'\begin{tabular}{lcccccc}', r'\toprule',
+     r' & \multicolumn{2}{c}{vs static} & \multicolumn{2}{c}{vs D-UCB} & \multicolumn{2}{c}{one config.}\\',
+     r'\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}',
+     r'Rule & $\theta=0$ & $\theta>0$ & $\theta=0$ & $\theta>0$ & mean & worst\\', r'\midrule']
+for f in NEW:
+    cells = []
+    for ref in ('static', 'ducb'):
+        v = [summ[c][f]['vs_' + ref]['verdict'] for c in CELLS]
+        cells += [wl(v[:4]), wl(v[4:])]
+    L.append(f"{NAME[f]} & " + ' & '.join(cells) + f" & ${dep[f]['mean']:.1f}$ & ${dep[f]['worst']:.1f}$" + r'\\')
+L.append(r'\midrule')
+for f in ('static', 'ducb'):
+    L.append(f"{NAME[f]} & \\multicolumn{{4}}{{c}}{{}} & ${dep[f]['mean']:.1f}$ & ${dep[f]['worst']:.1f}$" + r'\\')
+L += [r'\bottomrule', r'\end{tabular}']
+open(os.path.join(TAB, 'baselines.tex'), 'w').write('\n'.join(L) + '\n')
+print("wrote tables/baselines.tex")
