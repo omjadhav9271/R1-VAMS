@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 from engine_v import run, SCENARIOS
 from stats_util import welch
 
-NS=50; SEEDS=list(range(7000,7000+NS))
+NS=200; SEEDS=list(range(7000,7000+NS))
 PGRID=[1,3,5,10,15,20,25,30,40,50,60,70,85,100]
 
 def _j(a):

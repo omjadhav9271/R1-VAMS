@@ -31,9 +31,9 @@
 \maketitle
 
 \begin{abstract}
-Merit-based sortition chooses the active participants of a decentralized network by ranking
-a smoothed record of their observed quality, and credits every unobserved participant with
-the same imputed score. Treating each participant as an arm of a combinatorial bandit
+Merit-based sortition decides which members of a decentralized network do the work each
+epoch: it ranks a smoothed history of measured quality, and every member left out is given one
+shared, imputed score. Treating each participant as an arm of a combinatorial bandit
 replaces that shared imputation with per-participant uncertainty. We evaluate four such rules
 against percentile sortition in four pool dynamics and three rates of latent-quality drift,
 with every hyperparameter tuned on held-out seeds and every grid extended until no choice
@@ -62,18 +62,17 @@ sortition, decentralized systems, multi-armed bandits, non-stationarity, Sybil r
 \section{Introduction}
 
 Decentralized networks that pay for measurable work must decide, epoch after epoch, which
-participants are \emph{active}. Merit-based sortition~\cite{kruijssen2024} ranks an
-exponential moving average of each participant's observed quality and activates the top
-$N_{\mathrm{act}}$. Inactive participants produce no observations, so every one of them is
-credited with the same imputed value, the $P$-th percentile of the active set's
-observations. The percentile $P$ is therefore a single, shared dose of optimism about
-everyone who is not being watched. The Allora network uses it to choose an active set of
-typically $32$ inferers~\cite{pfeffer2025context}.
+participants are \emph{active}. Merit-based sortition~\cite{kruijssen2024} keeps a moving average of
+each participant's measured quality and puts the $N_{\mathrm{act}}$ best to work. Those left
+out are not measured, so the rule fills their record with one number: the $P$-th percentile
+of what the working participants just produced. $P$ is thus a single dose of optimism,
+shared by everyone nobody is watching. Allora selects its inferers this way, typically $32$ at
+a time~\cite{pfeffer2025context}.
 
 A companion study~\cite{companionA} shows that adapting this scalar to the active set's
-volatility does not help, and argues that the scalar is itself the bottleneck: the
-information that should govern optimism is per participant, namely how much is known about
-each one and how recently. Selecting the top $N_{\mathrm{act}}$ participants by an index
+volatility does not help, and argues that the scalar is itself the bottleneck: what
+ought to set optimism differs from one participant to the next: how much is known about
+each one, and how recently. Selecting the top $N_{\mathrm{act}}$ participants by an index
 that combines an estimate with its uncertainty is exactly a combinatorial semi-bandit
 policy~\cite{chen2013combinatorial,kveton2015tight}. This paper asks whether such policies
 improve merit sortition, and what they need when participants' quality drifts.

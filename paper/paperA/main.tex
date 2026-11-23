@@ -42,7 +42,7 @@ retention flip point, whatever the noise distribution. This pivotality formula p
 the measured bias to a median $0.6\%$ across four noise laws, two mechanisms and four pool
 dynamics, explains why the bias tracks churn, and yields an audit that recovers it from
 logged scores alone, to within $4\%$ for a running-mean rule. Because churn rises with $P$, the bias moves the apparent
-optimum from $P=20$--$30\%$ to $70$--$85\%$. Acting on it forfeits $35$--$48\%$ of the
+optimum from $P=20$--$30\%$ to $60$--$85\%$. Acting on it forfeits $32$--$49\%$ of the
 mechanism's gain over random sortition, and it inverts the ranking of competing mechanisms
 in all four pool dynamics we test. The damage is set by the ratio of observation noise to
 the spread of latent quality: negligible up to a ratio of one, and up to $80\%$ of the gain
@@ -101,7 +101,7 @@ percentile and upper-confidence-bound selection, four pools) to a median $0.6\%$
 audit built on it recovers the bias of a running-mean rule from logged scores alone to
 within $4\%$ (Sections~\ref{sec:bias} and~\ref{sec:when}).
 \item We quantify what it invalidates. Tuning $P$ on the biased metric selects
-$P\in[70,85]\%$ instead of $[20,30]\%$ and forfeits $35$--$48\%$ of the mechanism's entire
+$P\in[60,85]\%$ instead of $[20,30]\%$ and forfeits $32$--$49\%$ of the mechanism's entire
 quality gain over random sortition. It also inverts the ranking of competing mechanisms in
 all four pool dynamics we test (Section~\ref{sec:consequences}). The damage is governed by
 the noise-to-spread ratio $V/\sigma_Q$: it is negligible at $V/\sigma_Q\le1$ and reaches
@@ -311,7 +311,7 @@ epoch and retention becomes more selective on $T_{ij}$. Pooling all $P$ values a
 pools, the bias is close to linear in the per-epoch churn rate $c$ (the fraction of the
 active set replaced; Figure~\ref{fig:churn}):
 \begin{equation}
-M_2-M_1\approx 0.108\,c,\qquad R^2=0.874
+M_2-M_1\approx 0.108\,c,\qquad R^2=0.875
 \end{equation}
 (a free-intercept fit gives slope $0.100$ and intercept $0.003$). At $P\le10\%$, churn is
 below $0.003$ and the metrics coincide. At $P=100\%$ the bias reaches $0.059$ in the fixed
@@ -330,20 +330,21 @@ observation. To check that the effect is general, we repeated the audit on a dif
 mechanism class: an upper-confidence-bound rule~\cite{chen2013combinatorial} that ranks
 participants by their running-mean score plus $c\sqrt{\log t/n_j}$ and imputes nothing to
 inactive participants. Here the exploration constant $c$ drives turnover, as $P$ did.
-Over $c\in[0.02,2]$, $50$ seeds per point, the bias is positive at every setting in every
-pool, $M_1$ again matches latent truth, and the bias is linear in churn with slope $0.107$
-($R^2=0.91$), against $0.108$ for percentile sortition. The agreement is specific to these
+Over $c\in[0.02,2]$, $200$ seeds per point, the bias is positive at every setting in every
+pool, $M_1$ again matches latent truth, and the bias is linear in churn with slope $0.108$
+($R^2=0.91$), the same to three decimals as for percentile sortition. The agreement is specific to these
 parameters rather than a law: at four times the noise the two slopes are $0.25$ and $0.28$
 (Table~\ref{tab:pivot}). The damage again
 follows turnover. Where $c$ drives churn, tuning it on $M_2$ selects far too much
 exploration: $c=2$ instead of $0.2$ in the fixed pool and $c=1$ instead of $0.2$ in the
-shrinking pool, forfeiting $24\%$ and $25\%$ of the rule's gain over random sortition.
+shrinking pool, each forfeiting $24\%$ of the rule's gain over random sortition, and $c=0.5$
+in the evolving pool, forfeiting $8\%$.
 Where churn stays low (growing pool: below $0.03$ at every $c$), the two metrics pick the
 same $c$.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\columnwidth]{figures/fig1_metric_divergence.pdf}
-\caption{Mean active-set quality against the replacement percentile ($50$ seeds per
+\caption{Mean active-set quality against the replacement percentile ($200$ seeds per
 point). $M_1$ (score before selecting) and latent ground truth $M_3$ coincide; $M_2$
 (score the selected set) diverges as $P$ grows. Circles mark each curve's maximum. Shading
 marks the $[20,40]\%$ range reported in~\cite{kruijssen2024}.}
@@ -365,9 +366,9 @@ bias is correlated with the parameter under study.}
 \subsection{The optimal percentile, and the cost of choosing it wrongly}
 Table~\ref{tab:pstar} reports the quality-maximising $P$ under each metric. Under $M_1$ the
 optimum is $20$--$30\%$ in every pool, inside the range of~\cite{kruijssen2024}. Under $M_2$
-it is $70$--$85\%$, a regime in which, as~\cite{kruijssen2024} observe, ``the active set is
+it is $60$--$85\%$, a regime in which, as~\cite{kruijssen2024} observe, ``the active set is
 populated almost randomly''. The practical cost is large. An operator who tunes $P$ on $M_2$
-and deploys it obtains a true quality (measured by $M_1$) that forfeits $35$--$48\%$ of the
+and deploys it obtains a true quality (measured by $M_1$) that forfeits $32$--$49\%$ of the
 mechanism's gain over random sortition. Because the optima in Table~\ref{tab:pstar} are
 chosen and scored on the same seeds, we replicated the comparison on the independent seeds
 of Section~\ref{sec:inversion}, using $P=70\%$ and the recommended $P$ from that grid.
@@ -375,20 +376,11 @@ The forfeited share there is $33$--$44\%$, and in the larger experiment of
 Section~\ref{sec:when}, picked and scored on disjoint seeds, it is $34$--$50\%$.
 
 \begin{table}[t]\centering\small
-\caption{Quality-maximising $P$ under each metric ($50$ seeds per grid point), and the true
+\caption{Quality-maximising $P$ under each metric ($200$ seeds per grid point), and the true
 quality lost by deploying the $M_2$-optimal $P$, as a share of the gain of the $M_1$-optimal
 $P$ over random sortition.}
 \label{tab:pstar}
-\begin{tabular}{lrrrr}
-\toprule
-Pool & $P^\star(M_1)$ & $P^\star(M_3)$ & $P^\star(M_2)$ & gain forfeited\\
-\midrule
-Fixed     & $20\%$ & $20\%$ & $85\%$ & $48\%$\\
-Growing   & $25\%$ & $25\%$ & $70\%$ & $39\%$\\
-Shrinking & $30\%$ & $25\%$ & $70\%$ & $35\%$\\
-Evolving  & $30\%$ & $30\%$ & $70\%$ & $37\%$\\
-\bottomrule
-\end{tabular}
+\input{tables/pstar}
 \end{table}
 
 \subsection{The ranking of mechanisms inverts}
@@ -772,7 +764,7 @@ Scoring a selected set with the observations that selected it produces a bias eq
 the noise variance times the pivotality of the fielded set. It is non-negative, grows with
 turnover, and therefore tracks any parameter that controls turnover; it is predictable to
 within a few percent, and auditable from logs. In merit-based sortition this bias moved the apparent optimal
-replacement percentile from $20$--$30\%$ to $70$--$85\%$, cost up to $48\%$ of the
+replacement percentile from $20$--$30\%$ to $60$--$85\%$, cost up to $49\%$ of the
 mechanism's benefit when acted on, and inverted the ranking of competing mechanisms. The
 same bias appears in an unrelated bandit-style selection rule, and in both its damage grows
 with the ratio of observation noise to the spread of quality. Measured correctly, volatility-adaptive replacement is equivalent to a

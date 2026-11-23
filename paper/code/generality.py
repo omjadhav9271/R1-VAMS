@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding='utf-8')
 from engine_v import run, SCENARIOS
 
-NS=50; SEEDS=list(range(15000,15000+NS))
+NS=200; SEEDS=list(range(15000,15000+NS))
 CS=[0.02,0.05,0.1,0.2,0.3,0.5,1.0,2.0]
 
 def _j(a):

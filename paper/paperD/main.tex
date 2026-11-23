@@ -52,11 +52,11 @@ Sybil attacks, reputation systems, decentralized networks, merit-based sortition
 % ===========================================================================
 \section{Introduction}
 
-Merit-based sortition~\cite{kruijssen2024} selects the active participants of a decentralized
-network by ranking an exponential moving average (EMA) of their observed quality, and credits
-every unobserved participant with a percentile of the active set's scores. The Allora network
-uses it to choose an active set of typically 32 inferers~\cite{pfeffer2025context}. A companion
-study~\cite{companionB} shows that bandit rules which make optimism per participant, and in
+In merit-based sortition~\cite{kruijssen2024}, each epoch a network keeps a smoothed score
+(an exponential moving average, EMA) for every participant, fields the highest-scoring ones,
+and gives those it did not field a stand-in score taken as a percentile of what the fielded
+ones just produced. Allora runs its inferer selection this way, usually with 32 slots
+\cite{pfeffer2025context}. Earlier work~\cite{companionB} finds that bandit rules which make optimism per participant, and in
 particular rules whose uncertainty regrows while a participant goes unobserved, beat percentile
 sortition when participants' quality drifts, and that a newcomer prior defends them against
 whitewashing.
@@ -90,17 +90,17 @@ newcomer prior of~\cite{companionB} is weak against flooding (Section~\ref{sec:d
 \section{Model}
 \label{sec:model}
 
-\paragraph*{Pool and drift} We use the simulation of~\cite{kruijssen2024,companionB}: over 1000
-epochs an active set of $N_{\mathrm{act}}$ participants is fielded, and each active participant
-$j$ produces an observation $T_{tj}\sim\mathcal N(\tilde Q_{tj},V^2)$ with $V=0.2$; latent qualities
-have mean $\mu_Q=0.2$ and standard deviation $\sigma_Q=0.1$. We use the fixed pool (80
+\paragraph*{Pool and drift} We use the simulation of~\cite{kruijssen2024,companionB}: a run lasts 1000
+epochs; in each, $N_{\mathrm{act}}$ participants are selected and participant $j$ reports
+$T_{tj}\sim\mathcal N(\tilde Q_{tj},V^2)$, $V=0.2$, around a latent quality drawn with mean
+$\mu_Q=0.2$ and spread $\sigma_Q=0.1$. We use the fixed pool (80
 participants, 50 active, no arrivals or departures) and the evolving pool (100 initial, 32 active,
 Poisson arrivals at rate $0.1$, geometric lifetimes with mean 500). Latent quality follows a
 mean-reverting Ornstein--Uhlenbeck process with rate $\theta\in\{0,0.02,0.1\}$ and stationary
 standard deviation $\sigma_Q$~\cite{companionB}.
 
 \paragraph*{Rules} \emph{Percentile sortition}~\cite{kruijssen2024}: an EMA of observations,
-with inactive participants credited the $P$-th percentile of the active set's observations.
+where anyone not selected is scored at the $P$-th percentile of this epoch's reports.
 \emph{UCB}~\cite{auer2002finite}: running mean plus a bonus from a lifetime count.
 \emph{D-UCB}~\cite{garivier2011switching}: counts and sums discounted by $\gamma$ every epoch,
 so an unobserved participant's bonus regrows. \emph{TS}: discounted Gaussian Thompson
@@ -128,8 +128,8 @@ pseudo-observations at the 25th percentile of the active set.
 
 \paragraph*{Protocol} Each arm is run on the same 100 evaluation seeds, so comparisons are
 paired. Damage is the difference in $M_1$, the mean observation of the fielded set, which is the
-quality a network receives~\cite{companionB}, as a percentage of the gap between tuned percentile
-sortition and random selection in the same pool and drift rate. All 696 damage, defence, residual
+quality a network receives~\cite{companionB}, expressed relative to how much tuned percentile
+sortition gains over random selection under the same pool and drift rate. All 696 damage, defence, residual
 and cost comparisons are Holm-adjusted together; ``equivalent'' means two one-sided
 tests~\cite{schuirmann1987tost,lakens2017equivalence} place the difference within $\pm0.005$.
 The attackers' payoff is their share of the active set, since rewards follow selection.

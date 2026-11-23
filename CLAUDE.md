@@ -58,7 +58,12 @@ abstract + contribution 3): CD-UCB = D-UCB without drift (4/4 equiv), loses to D
 (15-78% of gap; resets need observations, so not staleness-aware); BoB equiv static 8/8 drift,
 never beats D-UCB, loses 6/12; deployed BoB 13.3 vs D-UCB 12.0 (static 13.6 on extended base).
 Refs liu2018cusum, cao2019mucb, cheung2019bob verified. Paper B still 7 pp.
-NEXT: ask user for IEEE venue (page limits); Paper A 50->200-seed tables; optional LLM expt (Paper C).
+Paper A 200 seeds DONE (2026-11-23): metrics.py + generality.py at 200 seeds; P* table now
+generated (paperA_metrics_report.py -> tables/pstar.tex). Changes: M2 optimum 60-85% (was 70-85),
+forfeit 32-49% (was 35-48), UCB evolving now also mis-tuned on M2 (c=0.5, 8%); slope 0.108 both.
+Cross-paper overlap reduced to <=0.3% (paper/tools/overlap_check.py); style_check clean.
+User decisions 2026-11-23: venue later (keep IEEE drafts, adapt template once chosen); NO paid LLM
+API ever, so Paper C LLM experiment dropped. Drafts are for the user's AI-content/plagiarism check.
 
 State: all four papers build in IEEE format and are packaged in `deliverables/`
 (A 9 pp, B 7 pp, C 5 pp, D 5 pp). Work committed on branch `wip-2026-11-21` (not pushed).

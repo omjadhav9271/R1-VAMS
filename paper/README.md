@@ -61,8 +61,9 @@ Run each from `code/` with `WORKERS=4` (see below). Seeds are disjoint across sc
 | script | what | used in | runtime @4 workers |
 |---|---|---|---|
 | `xcheck.py` | engine equivalence vs the notebook engine | A §2 | 4 min |
-| `metrics.py` | M1/M2/M3 and churn over a P sweep | A Fig 1–2, Tab 2 | 10 min |
-| `generality.py` | the same bias audit on UCB selection | A §3.4 | 7 min |
+| `metrics.py` | M1/M2/M3 and churn over a P sweep, 200 seeds (7000-7199; was 50 until 2026-11-23, kept in `code/ns50_backup/`) | A Fig 1–2, Tab 2 | 71 s @20 |
+| `paperA_metrics_report.py` | prints every §3–4 number from `metrics.py`/`generality.py`; writes `paperA/tables/pstar.tex` (no simulation) | A §3–4 | seconds |
+| `generality.py` | the same bias audit on UCB selection, 200 seeds (15000-15199) | A §3.4 | 37 s @20 |
 | `final.py` | 8 mechanisms x 2 metrics | A Fig 3, Tab 3 (VAMS vs P=25) | 11 min |
 | `vams_sweep.py` | VAMS k x W grid and six response curves, on M1 | A §5, Fig 4 | ~30 min |
 | `vams_drift.py` | VAMS under OU drift in latent quality | A §5 | 17 min |
@@ -129,3 +130,7 @@ they are evaluated on.
   unless `ou_theta > 0`).
 - The headroom bound covers two-phase open-loop schedules on a 7-value grid, not all
   adaptive policies.
+
+## Submission checks
+
+`python3 tools/overlap_check.py` (verbatim overlap between the four papers, references excluded; 2026-11-23: at most 0.3% of any paper) and `python3 tools/style_check.py paper?/main.tex` (stock phrases).
