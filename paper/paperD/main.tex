@@ -31,8 +31,10 @@ study three such attacks, reputation milking, Sybil flooding and copycat free-ri
 four selection rules (percentile-based merit sortition, UCB, discounted UCB and discounted
 Thompson sampling), each tuned on honest pools, in pools with and without drift in participants'
 quality. Copycats are invisible to the quality metric: a fifth of identities copying the best
-active participant capture up to $44\%$ of the active set while measured quality rises; detecting
-repeated exact matches removes them at no measurable cost. Under drift the other two attacks pull
+active participant capture up to $44\%$ of the active set while measured quality rises. Detecting
+repeated exact matches removes them, but a copier that adds any noise evades it; tracking every
+pair of participants whose scores stay close for ten epochs stops copiers that add noise up to a
+quarter of the observation noise, at almost no cost to honest participants. Under drift the other two attacks pull
 in opposite directions. Rules that forget, which drift requires, resist milking (attackers hold
 $8$--$12\%$ of the active set against $18$--$32\%$ under percentile sortition) but hand flooding
 Sybils up to half the active set. We show why: a rule that re-examines every identity at least
@@ -78,7 +80,8 @@ flooding Sybils up to half the active set, while percentile sortition does the o
 \item \emph{A Sybil--staleness bound} (Proposition~\ref{prop:staleness}) explaining why no rule that
 tracks drift can resist flooding, checked against the measured Sybil share
 (Section~\ref{sec:staleness}).
-\item \emph{Defences and their price.} Duplicate detection stops copycats for free; evicting
+\item \emph{Defences and their price.} Duplicate detection stops copycats, and a pairwise version
+survives copiers that add noise, up to its tolerance; evicting
 identities with a bad record stops flooding only without drift and is very costly with it; the
 newcomer prior of~\cite{companionB} is weak against flooding (Section~\ref{sec:defences}).
 \end{enumerate}
@@ -227,6 +230,28 @@ of the identities. Against an honest pool of $80\%$ of the size, the defended fi
 \emph{better} by $7$--$18\%$ of the gap. In the evolving pool, where copycats keep arriving and each
 survives the three epochs needed to detect it, $8$--$9\%$ of the gap remains.
 
+\paragraph*{Copiers that add noise} Exact matching is trivial to evade: a copier that adds
+Gaussian noise to the copied observation loses nothing in expectation, and with noise of
+standard deviation $\epsilon=0.01$ copycats are back to $31$--$44\%$ of the active set
+(Table~\ref{tab:evasion}). A pairwise detector, which flags any two active participants whose
+observations stay within a tolerance of each other for ten consecutive epochs, holds copiers to
+$0$--$3\%$ up to $\epsilon=0.02$ with tolerance $0.05$, and to $0$--$4\%$ up to $\epsilon=0.05$, a
+quarter of the observation noise, with tolerance $0.1$. Beyond its tolerance each detector fails.
+Honest pairs fall within the tolerance only by chance, but a wider tolerance makes chance runs of
+ten more likely: tolerance $0.1$ costs $2.2$--$2.4\%$ of the gap in the fixed pool without drift,
+where a falsely removed participant is never replaced, and nothing measurable elsewhere. A copier
+with noise comparable to the observation noise itself would need a correlation test over a longer
+window; we leave that arms race open.
+
+\begin{table*}[t]\centering\footnotesize
+\caption{Copiers that add noise of standard deviation $\epsilon$: copycats' share of the active set
+(\%, range over two pools, two drift rates and two rules, a fifth of identities copying), and each
+detector's cost on an honest pool (\% of the gap, range; Holm-significant settings of 8).}
+\label{tab:evasion}
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/evasion}
+\end{table*}
+
 \paragraph*{Eviction stops flooding only without drift} Without drift, eviction costs at most
 $3\%$ of the gap on an honest pool and is equivalent to zero in the evolving pool. Under drift it
 is ruinous: it costs $23$--$92\%$ of the gap at $\theta=0.02$ and $12$--$97\%$ at $\theta=0.1$, because
@@ -265,8 +290,8 @@ what flooding exploits.
 \section{Limitations}
 
 All results are simulations of one model, with Gaussian noise and Ornstein--Uhlenbeck drift.
-Each attack is one strategy, not adaptive to the defence; copycats copy exactly, and a copier that
-adds noise would trade detectability against its own score. Rules keep their honest-tuned
+Each attack is one strategy; only the copier adapts to the defence, and only by adding noise.
+A copier whose noise approaches the observation noise is not caught by our detectors. Rules keep their honest-tuned
 configurations; a defender that tunes against a known attack may do better. Identity costs are
 represented only by the flooding rate, not modelled economically. Flooding Sybils are free to
 create, the worst case for the defender.
@@ -275,8 +300,8 @@ create, the worst case for the defender.
 
 Rules that select participants on observed quality face a forgetting dilemma under drift:
 forgetting resists reputation milking but invites Sybil flooding, and remembering does the
-opposite. Copycats are a separate threat that the quality metric cannot see, and duplicate
-detection removes them at no cost. Against flooding, no defence inside a drift-tracking rule
+opposite. Copycats are a separate threat that the quality metric cannot see; pairwise duplicate
+detection removes them, including copiers that add moderate noise, at almost no cost. Against flooding, no defence inside a drift-tracking rule
 suffices, because re-examining every identity is what tracking drift requires; the number of
 identities must be limited by the network itself.
 

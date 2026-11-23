@@ -109,7 +109,7 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
         adv_frac=0.0, adv_Q=0.0, prior_n0=0.0, stats=None, noise='gauss',
         cd_w=20, cd_b=0.3, bob_H=50, bob_gammas=(0.6, 0.75, 0.85, 0.9, 0.95, 0.99, 1.0), bob_restart=True,
         atk='none', atk_frac=0.0, milk_hi=0.4, milk_lo=0.0, milk_margin=0.05, flood_rate=0.0, flood_Q=0.0,
-        copy_eps=0.0, dedup_d=0, dedup_tol=1e-6, evict_n=0, evict_gap=0.1):
+        copy_eps=0.0, dedup_d=0, dedup_tol=1e-6, evict_n=0, evict_gap=0.1, dedup_pair=False):
 
     rng = np.random.default_rng(seed)
     if noise == 'gauss':
@@ -152,6 +152,7 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
     match_run = np.zeros(n, dtype=np.int64)
     partner = np.full(n, -1, dtype=np.int64)
     copy_target = -1
+    pair_run = {}                                # (id_a, id_b) -> consecutive close epochs
     cutoff = np.inf                              # last selection cutoff (public ranking)
 
     use_mean = mode in ('ucb', 'greedy')
@@ -240,7 +241,16 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
         if strat:
             hk = ~adv[act_idx]
             obs_honest[i] = float(T_act[hk].mean()) if hk.any() else np.nan
-        if dedup_d > 0 and act_idx.size > 1:
+        pair_flag = []
+        if dedup_d > 0 and dedup_pair and act_idx.size > 1:
+            close = np.abs(T_act[:, None] - T_act[None, :]) <= dedup_tol
+            ia_, ib_ = np.nonzero(np.triu(close, 1))
+            new_run = {}
+            for a_, b_ in zip(act_idx[ia_], act_idx[ib_]):
+                k_ = (int(a_), int(b_)); new_run[k_] = pair_run.get(k_, 0) + 1
+                if new_run[k_] >= dedup_d: pair_flag.append(k_)
+            pair_run = new_run
+        if dedup_d > 0 and not dedup_pair and act_idx.size > 1:
             srt = np.argsort(T_act); ga = np.diff(T_act[srt]) <= dedup_tol
             nb = np.full(act_idx.size, -1, dtype=np.int64)
             nb[srt[1:][ga]] = act_idx[srt[:-1][ga]]; nb[srt[:-1][ga]] = act_idx[srt[1:][ga]]
@@ -375,7 +385,17 @@ def run(Ninit, Nact, Nepochs=1000, mu_Q=0.2, sigma_Q=0.1, V=0.2, alpha=0.1,
                                                new_active, alpha, alpha_floor, c_ucb, i, noise, V)
         active[:] = False
         active[new_active] = True
-        if dedup_d > 0:
+        if dedup_d > 0 and dedup_pair and pair_flag:
+            kill = set()
+            for a_, b_ in pair_flag:
+                if adv[a_] or adv[b_]:
+                    kill.update(x for x in (a_, b_) if adv[x])
+                else:
+                    kill.add(a_ if birth[a_] > birth[b_] else b_)
+            kill = np.fromiter(kill, dtype=np.int64)
+            alive[kill] = False; active[kill] = False
+            pair_run = {k_: v_ for k_, v_ in pair_run.items() if k_[0] not in kill and k_[1] not in kill}
+        if dedup_d > 0 and not dedup_pair:
             flag = act_idx[match_run[act_idx] >= dedup_d]
             if flag.size > 1:
                 # a copier submits after seeing the original, so timestamps identify it; an

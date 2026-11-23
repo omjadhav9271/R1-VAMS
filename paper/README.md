@@ -88,6 +88,12 @@ Run each from `code/` with `WORKERS=4` (see below). Seeds are disjoint across sc
 | (all `paperC_*.py`) | `PAPERC_DATA=covtype` runs on scikit-learn's covertype (30k subsample: 10k train / 20k pool); results go to `*_covtype.json`; trained correctness matrices cached in `paperC_cache/` | Paper C | covtype halving ~27 min at RUNS=500 |
 | `paperC_pbt.py` | Paper C: population-based training (20 MLPs, covtype, truncation selection, lr explore), reported-best bias and paired exact prediction; `RUNS`, `MS` env vars | Paper C | 7 min @20 |
 | `paperC_tables.py` | writes `paperC/tables/*.tex` from the paperC JSON results and prints every number Paper C's prose quotes (no simulation) | Paper C | seconds |
+| `paperB_cd_bob.py`, `paperB_cd_bob_report.py` | Paper B baselines: change-detection UCB and Bandit-over-Bandits, tuned on TUNE seeds, edge-extended via `EXTRA_*` env vars; report vs static and D-UCB + leave-one-cell-out | Paper B | ~1 h per round @18 |
+| `paperD_engine_patch.py`, `paperD_engine_patch3.py` | engine patches for Paper D (attacks, eviction, exact and pairwise duplicate detection); already applied, kept for the record (refuse to apply twice) | Paper D | -- |
+| `paperD_attacks.py`, `paperD_report.py` | main attack x rule x defence experiment (528 settings x 100 seeds) and its tables | Paper D §III, §V | 6 min @20 |
+| `paperD_staleness.py`, `paperD_figures.py` | Sybil share vs live Sybils per slot (Fig. D1) and the re-examination check | Paper D §IV | 30 s |
+| `paperD_smallpool.py` | is the copycat residual just a smaller honest pool? | Paper D §V | 1 min |
+| `paperD_evasion.py`, `paperD_evasion_table.py` | copiers adding noise vs exact and pairwise duplicate detection (Table D3) | Paper D §V | 9 min @4 |
 | `paperB_attack.py` | whitewashing threat model: adversarial fraction x rule x newcomer prior n0 in {1,3,10,30,100} | Paper B §7 | 2 min @20 |
 | `paperB_tables.py` | writes `paperB/tables/*.tex` and prints every number the prose quotes; Holm-adjusts the 144 attack comparisons (no simulation) | Paper B | seconds |
 | `xcheck_bitwise.py` | new engine at defaults vs old engine (`engine_orig.py`), bitwise | — | seconds |

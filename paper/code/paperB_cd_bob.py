@@ -29,8 +29,9 @@ for c, w, b in itertools.product(CD_C, CD_W, CD_B):
 for c, H, r in itertools.product(BOB_C, BOB_H, (0, 1)):
     GRID[f"bob|c={c:g},H={H},restart={r}"] = dict(mode='bob', c_ucb=c, bob_H=H, bob_restart=bool(r))
 FAMS = ('cducb', 'bob')
-# natural limits, not truncation: BoB with c=0 adds no exploration bonus; H=1 switches every epoch
-NATURAL = {('bob', 'c', 0.0), ('bob', 'H', 1.0)}
+# natural limits, not truncation: BoB with c=0 adds no exploration bonus; H=1 switches every epoch;
+# change-detection window 1000 = run length, never fills, so no change is ever detected
+NATURAL = {('bob', 'c', 0.0), ('bob', 'H', 1.0), ('cducb', 'w', 1000.0), ('cducb', 'w', 2.0)}   # w=2: halves of one observation, the smallest possible   # w=1000=Nepochs never fills: no detection
 AXES = {'cducb': (('c', CD_C), ('w', CD_W), ('b', CD_B)), 'bob': (('c', BOB_C), ('H', BOB_H))}
 
 def on_edge(k):

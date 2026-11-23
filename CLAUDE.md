@@ -43,6 +43,15 @@ Packaged deliverables: `deliverables/` (PDFs + Overleaf zips), rebuilt by `paper
 
 ## RESUME HERE (paused Sat 2026-11-21 ~15:30 IST; continue Monday)
 
+**Mon 2026-11-23 progress:** patch3 APPLIED to engine_v.py (regression 0/104; cducb/bob and Paper D
+attacks reproduced exactly). Rounds 2+3 of the B grid merged and relaunched (w=1000 added as a
+natural limit; log `logs/paperB_cd_bob_ext3.log`, WORKERS=18). `paperD_evasion.py` updated to the
+pairwise detectors and relaunched (log `logs/paperD_evasion2.log`). Step 2 DONE: evasion
+arms race in Paper D (Table evasion: exact match evaded by any noise; pairwise tol .05 holds to
+eps .02, tol .1 to eps .05 = V/4; tol .1 costs 2.2-2.4% of gap in Fixed|0 only). Paper D now 5 pp.
+Step 1: B grid still running; then ONE more short pass adding w=2 (natural, already in NATURAL):
+same command with EXTRA_CD_W=2,4,80,160,1000.
+
 State: all four papers build in IEEE format and are packaged in `deliverables/`
 (A 9 pp, B 7 pp, C 5 pp, D 4 pp). Work committed on branch `wip-2026-11-21` (not pushed).
 
