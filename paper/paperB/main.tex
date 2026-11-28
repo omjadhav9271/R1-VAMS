@@ -500,6 +500,17 @@ which an operator does not know. D-UCB makes optimism per participant and propor
 staleness, and one configuration then works across conditions. The newcomer prior completes
 the correspondence: the percentile survives as the prior, not as the score.
 
+\paragraph*{The deployed setting} Allora's chain runs percentile sortition with $\alpha=0.1$,
+rewards at most $32$ inferers per topic, and has lowered $P$ from $25\%$ to $5\%$ (release
+v0.16.0). Its public state shows how far real topics are from our cells. Of $15$ mainnet topics
+($2000$ epochs each, November 2026), $11$ score every inferer, so selection does not bind. In
+the other four, $725$--$771$ inferers compete for $32$ places; $3.5$--$4.1\%$ of the scored set
+is replaced each epoch, and a dropped inferer returns after a median of $3$ epochs. There, an
+inferer's epoch-centred score correlates with its next at only $0.05$--$0.07$ and with later
+ones at about $0$, so a record goes stale within a few epochs, faster than in any cell we
+simulate, and the noise-to-spread ratio is near $4$ rather than $2$~\cite{companionA}. Whether
+staleness-aware rules help in that regime, where little persists to be learned, is untested.
+
 \paragraph*{Limitations} All results are simulations in the model of~\cite{kruijssen2024},
 with Gaussian noise and Ornstein--Uhlenbeck drift. Grids are finite even after extension.
 The prior strength $n_0$ is swept, not tuned, and the value that suffices depends on how

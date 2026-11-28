@@ -65,8 +65,19 @@ Cross-paper overlap reduced to <=0.3% (paper/tools/overlap_check.py); style_chec
 User decisions 2026-11-23: venue later (keep IEEE drafts, adapt template once chosen); NO paid LLM
 API ever, so Paper C LLM experiment dropped. Drafts are for the user's AI-content/plagiarism check.
 
+**2026-11-28 (reviewer-driven fixes):** git history on GitHub rewritten to drop Claude co-author
+trailers (user approved; local tag backup-before-rewrite-2026-11-28). NEVER add Co-Authored-By or
+Claude-Session lines to commits. Live Allora mainnet data added (see paper/README.md "Live-network
+data"): A has Sec. "On a live network" (in 4 competitive topics, survivors +0.08-0.09 sd on the
+selecting score, -0.00-0.01 sd 4 epochs later; placebo L<=2 ~0; V/sigma_Q ~3.6-4.4); A now 8 pp.
+B: "deployed setting" paragraph (P 25%->5% in v0.16.0; 11/15 topics non-binding). C: plug-in
+Theorem 1 (Table plugin; EB plug-in best for moderate selection, indep samples). D: attacker-defender
+game (Table game; minimax worst-case regret 36-55%), registration fee fact. D copycat line from
+allora_collect.py still TO ADD when collection ends (1 exact duplicate pair so far, topic 18).
+IEEE AI-use disclosure sentence: user to write.
+
 State: all four papers build in IEEE format and are packaged in `deliverables/`
-(A 9 pp, B 7 pp, C 5 pp, D 5 pp). Work committed on branch `wip-2026-11-21` (not pushed).
+(A 8 pp, B 7 pp, C 6 pp, D 5 pp). Work is on main (merged 2026-11-23).
 
 1. **Paper B baselines, grid round 2** was STOPPED by the user at 15:45 IST Sat after 5 of 12
    cells (Fixed|0.0, Growing|0.0, Shrinking|0.0, Evolving|0.0, Fixed|0.02; saved in

@@ -131,6 +131,18 @@ they are evaluated on.
 - The headroom bound covers two-phase open-loop schedules on a 7-value grid, not all
   adaptive policies.
 
+## Live-network data (Allora mainnet, public, no key)
+
+| script | what | used in | runtime |
+|---|---|---|---|
+| `allora_fetch.py` | per-epoch inference scores of every inferer, 15 mainnet topics x ~2000 epochs, via the public REST endpoint (`inference_scores_until_block`, 320 per call) -> `allora_data/topic_*.json` | A §V-live, B §IX | ~1.5 h (polite, 4 req/s) |
+| `allora_collect.py` | raw submitted inference values, recorded live (the chain prunes them after ~1 epoch) -> `allora_data/raw_*.json` | D (copycats) | `HOURS` (8) |
+| `allora_analysis.py` | pool and scored-set sizes, churn, absences, persistence of epoch-centred scores, selection-conditioned inflation with block-bootstrap CIs, exact duplicate submissions -> `allora_summary.json` | A, B, D | ~3 min |
+| `paperC_plugin.py` | Theorem 1 with plug-in (naive / empirical-Bayes) accuracies as a correction vs raw and bootstrap, independent and shared validation | C §V-B, Table plugin | 20 s + 4 min (covtype) @18 |
+| `paperD_game.py`, `paperD_game_report.py` | attacker best-responds (saboteur milkers), defender retunes P or gamma; minimax regret over honest / milk / flood | D §V, Table game | 8 min @16 |
+
+Code facts checked in allora-chain (2026-11-28): inactive inferers' EMA (alpha = merit_sortition_alpha = 0.1) is updated with the topic quantile `ActiveInfererQuantile` of scores = the percentile P; set to 0.25 in migration v3 and to 0.05 for all topics in v14 (release v0.16.0, PR #910). Mainnet params: registration_fee 1 ALLO per worker per topic, max_top_inferers_to_reward 32.
+
 ## Submission checks
 
 `python3 tools/overlap_check.py` (verbatim overlap between the four papers, references excluded; 2026-11-23: at most 0.3% of any paper) and `python3 tools/style_check.py paper?/main.tex` (stock phrases).

@@ -32,27 +32,23 @@
 
 \begin{abstract}
 Merit-based sortition selects the active participants of a decentralized network by
-ranking a smoothed record of their observed quality. Unobserved participants are credited
-with the $P$-th percentile of the active set's observations, so $P$ controls turnover. While
-extending this mechanism, we found that a natural evaluation metric, which scores the newly
-selected set using the observations that selected it, is biased in a way that inverts
-conclusions. We derive the bias exactly. For any selection rule that is monotone in a
-participant's own observation, it equals the expected noise mass at each participant's
-retention flip point, whatever the noise distribution. This pivotality formula predicts
-the measured bias to a median $0.6\%$ across four noise laws, two mechanisms and four pool
-dynamics, explains why the bias tracks churn, and yields an audit that recovers it from
-logged scores alone, to within $4\%$ for a running-mean rule. Because churn rises with $P$, the bias moves the apparent
-optimum from $P=20$--$30\%$ to $60$--$85\%$. Acting on it forfeits $32$--$49\%$ of the
-mechanism's gain over random sortition, and it inverts the ranking of competing mechanisms
-in all four pool dynamics we test. The damage is set by the ratio of observation noise to
-the spread of latent quality: negligible up to a ratio of one, and up to $80\%$ of the gain
-at a ratio of four. Measured correctly, volatility-adaptive $P$ is
-statistically equivalent to a fixed $P$ at the same average in all $92$ variant--pool
-combinations and under latent drift, because its control signal fluctuates at the
-sampling-noise floor. Even with hindsight, the best two-phase schedule for $P$ gains at
-most $0.002$ in quality over the best constant on held-out seeds, under half the
-equivalence margin. We close with an evaluation protocol for
-selection mechanisms: score before you select.
+ranking a smoothed record of their observed quality, and credits unobserved participants with
+the $P$-th percentile of the active set's observations, so $P$ controls turnover. A natural
+evaluation metric, which scores the newly selected set with the observations that selected it,
+is biased in a way that inverts conclusions. For any selection rule monotone in a participant's
+own observation, the bias equals the expected noise mass at each participant's retention flip
+point, whatever the noise distribution. This formula predicts the measured bias to a median
+$0.6\%$ across four noise laws, two mechanisms and four pool dynamics, explains why the bias
+tracks churn, and yields an audit from logged scores alone. Because churn rises with $P$, the
+bias moves the apparent optimum from $P=20$--$30\%$ to $60$--$85\%$; acting on it forfeits
+$32$--$49\%$ of the gain over random sortition and inverts the ranking of competing mechanisms.
+The damage is set by the ratio of observation noise to the spread of quality: negligible up to
+one, and up to $80\%$ of the gain at four. On the live Allora network, whose competitive topics
+sit near a ratio of four, the set the rule retains looks better than average on the scores that
+retained it and is not better on its next ones. Measured correctly, volatility-adaptive $P$ is
+equivalent to a fixed $P$ at the same average in all $92$ variant--pool combinations and under
+drift, and a hindsight-tuned schedule gains at most $0.002$. The lesson is a protocol: score
+before you select.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -89,32 +85,24 @@ the very parameter under study, and it masquerades as a treatment effect.
 
 \paragraph*{Contributions}
 \begin{enumerate}
-\item We derive the size of the bias exactly; its sign follows from known results on
-optimistic choosing~\cite{shin2019bias}. For any selection rule that is monotone in a
-participant's own score, the bias equals the sum, over the fielded set, of the noise kernel
-$g(u)=\mathbb E[\epsilon\,\mathbf 1\{\epsilon>u\}]$ evaluated at each participant's
-retention flip point (Theorem~\ref{thm:pivot}): the noise variance times how pivotal the
-participants are. The formula holds for any noise law, recovers non-negativity, and
-explains why the bias is close to linear in churn and why its slope depends on the noise.
-It predicts the measured bias in $560$ settings (four noise laws, four noise levels,
-percentile and upper-confidence-bound selection, four pools) to a median $0.6\%$, and an
-audit built on it recovers the bias of a running-mean rule from logged scores alone to
-within $4\%$ (Sections~\ref{sec:bias} and~\ref{sec:when}).
-\item We quantify what it invalidates. Tuning $P$ on the biased metric selects
-$P\in[60,85]\%$ instead of $[20,30]\%$ and forfeits $32$--$49\%$ of the mechanism's entire
-quality gain over random sortition. It also inverts the ranking of competing mechanisms in
-all four pool dynamics we test (Section~\ref{sec:consequences}). The damage is governed by
-the noise-to-spread ratio $V/\sigma_Q$: it is negligible at $V/\sigma_Q\le1$ and reaches
-$64$--$80\%$ of the gain at $V/\sigma_Q=4$ (Section~\ref{sec:when}).
-\item We re-evaluate volatility-adaptive $P$ correctly and find it statistically
-\emph{equivalent} to a fixed $P$ at the same average, in all $92$ combinations of $23$
-variants and four pools, and also under latent drift. The cause is measurable: the control
-signal fluctuates at the sampling-noise floor of a standard-deviation estimator
-(Section~\ref{sec:vams}). Even a hindsight-tuned two-phase schedule for $P$ gains at
-most $0.002$ over the best constant on held-out seeds (Section~\ref{sec:headroom}).
-\item We distil an evaluation protocol for selection mechanisms: score before selecting,
-check against latent ground truth, tune on held-out seeds, state null results as
-equivalence tests, and audit logged metrics that cannot be rerun
+\item An exact formula for the size of the bias; its sign follows from known results on
+optimistic choosing~\cite{shin2019bias}. For any rule monotone in a participant's own score,
+the bias is the noise kernel $g(u)=\mathbb E[\epsilon\,\mathbf 1\{\epsilon>u\}]$ summed over
+the fielded set at each participant's retention flip point (Theorem~\ref{thm:pivot}). It holds
+for any noise law, explains why the bias tracks churn, predicts the measured bias in $560$
+settings to a median $0.6\%$, and yields a log-only audit (Sections~\ref{sec:bias}
+and~\ref{sec:when}).
+\item Its consequences: tuning $P$ on the biased metric picks $60$--$85\%$ instead of
+$20$--$30\%$, forfeits $32$--$49\%$ of the gain over random sortition, and inverts the ranking
+of mechanisms in all four pools (Section~\ref{sec:consequences}); the damage is negligible at
+$V/\sigma_Q\le1$ and $64$--$80\%$ at $V/\sigma_Q=4$ (Section~\ref{sec:when}).
+\item Evidence from the live Allora network: in its competitive topics the set retained by the
+rule looks better than average on the scores that retained it and is not better on its next
+ones, at a noise-to-spread ratio near $4$ (Section~\ref{sec:live}).
+\item A correct re-evaluation of volatility-adaptive $P$: equivalent to a fixed $P$ at the same
+average in all $92$ variant--pool combinations and under drift, because its control signal is
+estimator noise; even a hindsight two-phase schedule gains at most $0.002$
+(Sections~\ref{sec:vams} and~\ref{sec:headroom}). An evaluation protocol distils the lessons
 (Section~\ref{sec:protocol}).
 \end{enumerate}
 
@@ -172,12 +160,9 @@ Evolving  & 100 & 32 & $0.1$      & $2\times10^{-3}$\\
 \end{table}
 
 \subsection{Related work}
-\emph{Sortition} originally denotes random selection of representatives; recent work
-designs selection algorithms with fairness guarantees~\cite{flanigan2021fair}, and
-blockchains use cryptographic sortition to select committees~\cite{gilad2017algorand}.
-Merit-based sortition~\cite{kruijssen2024} departs from both by weighting selection
-toward measured performance while keeping a path back into the active set for every
-participant.
+\emph{Sortition} selects at random, with fairness guarantees~\cite{flanigan2021fair} or
+cryptographically~\cite{gilad2017algorand}; merit-based sortition~\cite{kruijssen2024} weights
+selection toward measured performance while keeping a path back for every participant.
 
 The bias we report belongs to a well-studied family. Choosing the best of several noisy
 estimates and then reporting that estimate overstates the true value: the winner's curse
@@ -197,11 +182,9 @@ function of the parameter under study, so it changes the \emph{location} of the 
 rather than adding a constant offset; we find when that matters; and we turn the formula
 into an audit.
 
-Our statistical protocol follows work on reproducibility in reinforcement
-learning~\cite{henderson2018deep,agarwal2021precipice}, which shows that conclusions drawn
-from few seeds are fragile. For null results we use two one-sided
-tests~\cite{schuirmann1987tost,lakens2017equivalence}, which can affirmatively establish
-that an effect is smaller than a stated threshold.
+Our protocol follows reproducibility work showing that conclusions from few seeds are
+fragile~\cite{henderson2018deep,agarwal2021precipice}; nulls are stated with two one-sided
+tests~\cite{schuirmann1987tost,lakens2017equivalence}.
 
 % ===========================================================================
 \section{A Selection-Conditioned Bias}
@@ -369,11 +352,9 @@ optimum is $20$--$30\%$ in every pool, inside the range of~\cite{kruijssen2024}.
 it is $60$--$85\%$, a regime in which, as~\cite{kruijssen2024} observe, ``the active set is
 populated almost randomly''. The practical cost is large. An operator who tunes $P$ on $M_2$
 and deploys it obtains a true quality (measured by $M_1$) that forfeits $32$--$49\%$ of the
-mechanism's gain over random sortition. Because the optima in Table~\ref{tab:pstar} are
-chosen and scored on the same seeds, we replicated the comparison on the independent seeds
-of Section~\ref{sec:inversion}, using $P=70\%$ and the recommended $P$ from that grid.
-The forfeited share there is $33$--$44\%$, and in the larger experiment of
-Section~\ref{sec:when}, picked and scored on disjoint seeds, it is $34$--$50\%$.
+mechanism's gain over random sortition. Table~\ref{tab:pstar} picks and scores on the same seeds; on the independent
+seeds of Section~\ref{sec:inversion} the forfeited share is $33$--$44\%$, and picked and scored
+on disjoint seeds (Section~\ref{sec:when}) $34$--$50\%$.
 
 \begin{table}[t]\centering\small
 \caption{Quality-maximising $P$ under each metric ($200$ seeds per grid point), and the true
@@ -480,6 +461,30 @@ $M_2$ pick, scored on $100$ disjoint seeds, in \%. $\sigma_Q=0.1$ throughout.}
 \footnotesize\setlength{\tabcolsep}{1.6pt}
 \input{tables/shift}
 \end{table}
+
+\subsection{On a live network}
+\label{sec:live}
+The Allora network implements this model: its chain ranks an EMA ($\alpha=0.1$) of each
+inferer's score and updates the EMA of every inferer it did not score with a quantile of the
+topic's scores, set to $25\%$ initially and to $5\%$ since release v0.16.0. We read every
+inferer's per-epoch score in all $15$ mainnet topics from public chain state ($2000$ epochs per
+topic, to block $12{,}100{,}800$, November 2026). In $11$ topics every inferer is scored, so
+selection does not bind. In four volatility topics $725$--$771$ inferers compete for $32$ scored
+places, and $3.5$--$4.1\%$ of the scored set is replaced every epoch.
+
+These four allow a direct test, because a score reaches the rule only after a ground-truth lag
+of $3$ epochs. Among inferers scored at epoch $t$, whether one is still scored $L\le2$ epochs
+later is unrelated to its score at $t$ (survivors minus leavers within $\pm0.06$ standard
+deviations, $95\%$ intervals by block bootstrap include zero). At $L=4$, once the rule has used
+the score, survivors had scored $0.87$--$0.98$ standard deviations above leavers. Their scores at
+$t$ put them $0.08$--$0.09$ standard deviations above the epoch mean; four epochs later they are
+$0.00$--$0.01$ \emph{below} it. Scored with the scores that selected it, the retained set looks
+better than average; on its next scores it is not. A dashboard reporting the former would show an
+improvement that is entirely selection. Relative performance barely persists in these topics:
+epoch-centred scores correlate at $0.05$--$0.07$ one epoch apart and at about $0$ from three. In
+the model without drift that is $V/\sigma_Q=\sqrt{(1-r)/r}\approx3.6$--$4.4$, the regime in which
+tuning on $M_2$ costs $64$--$80\%$ of the gain (Table~\ref{tab:shift}). This evidence is
+observational: Allora's scores are loss-based, and drift would also lower the correlation.
 
 % ===========================================================================
 \section{Volatility-Adaptive $P$ Is Equivalent to Fixed $P$}
@@ -653,25 +658,19 @@ it, with latent quality replaced by the participant's own estimate
 % ===========================================================================
 \section{Discussion and Limitations}
 
-\paragraph*{Why this bias is easy to make and hard to see} $M_2$ is not an exotic
-construction. ``What is the quality of the set we just chose?'' is a natural question for an
-operator, and a dashboard that answers it from each member's latest score computes exactly
-$M_2$. The bias is invisible in any single run, has the right sign to look like an
-improvement, and grows with precisely the quantities, such as exploration and turnover,
-that new mechanisms tend to increase. Any mechanism that raises churn is flattered, and an
-evaluation that rewards churn will steer a research programme toward it, as ours was
-steered toward high-$P$ adaptive rules.
+\paragraph*{Why this bias is easy to make and hard to see} A dashboard that reports the
+quality of the set just chosen from each member's latest score computes exactly $M_2$. The bias
+is invisible in any single run, looks like an improvement, and grows with the turnover new
+mechanisms tend to add, so an evaluation that rewards churn steers research toward it, as ours
+was steered toward high-$P$ adaptive rules.
 
-\paragraph*{What remains open} Our null results are about a specific idea: adapting a
-\emph{scalar} percentile to the active set's dispersion. Two directions survive. First,
-drift moves the optimal $P$ (Section~\ref{sec:vams}), so a controller driven by a signal
-that actually tracks drift, rather than dispersion, might gain where VAMS cannot. Second,
-the scalar itself may be the bottleneck. Making the optimism per participant changes the
-mechanism class, and we evaluate that direction, under the protocol of
-Section~\ref{sec:protocol}, in separate work.
+\paragraph*{What remains open} Our nulls concern adapting a \emph{scalar} percentile to the
+active set's dispersion. A controller driven by a signal that tracks drift might gain, and
+per-participant optimism changes the mechanism class; we study the latter separately.
 
-\paragraph*{Limitations} All results are simulations in the model
-of~\cite{kruijssen2024}, with latent quality fixed for life except in the drift experiment.
+\paragraph*{Limitations} All controlled results are simulations in the model
+of~\cite{kruijssen2024}, with latent quality fixed for life except in the drift experiment; the
+live-network evidence of Section~\ref{sec:live} is observational.
 Theorem~\ref{thm:pivot} holds for any continuous noise law with finite variance, and we
 check it on four, but the size of the damage depends on the noise-to-spread ratio, which
 must be measured in each real system. Theorem~\ref{thm:pivot} requires retention to
@@ -685,17 +684,12 @@ report it as a case study of a general failure mode, not as an error in prior wo
 
 \section{Conclusion}
 
-Scoring a selected set with the observations that selected it produces a bias equal to
-the noise variance times the pivotality of the fielded set. It is non-negative, grows with
-turnover, and therefore tracks any parameter that controls turnover; it is predictable to
-within a few percent, and auditable from logs. In merit-based sortition this bias moved the apparent optimal
-replacement percentile from $20$--$30\%$ to $60$--$85\%$, cost up to $49\%$ of the
-mechanism's benefit when acted on, and inverted the ranking of competing mechanisms. The
-same bias appears in an unrelated bandit-style selection rule, and in both its damage grows
-with the ratio of observation noise to the spread of quality. Measured correctly, volatility-adaptive replacement is equivalent to a
-fixed percentile, because its control signal is estimator noise, and even a
-hindsight-tuned schedule gains less than half the equivalence margin. The remedy is simple and
-general: score before you select, and check against ground truth whenever you can.
+Scoring a selected set with the observations that selected it produces a bias equal to the noise
+variance times the pivotality of the fielded set. It grows with turnover, so it tracks any
+parameter that controls turnover; it is predictable, auditable from logs, and visible on a live
+network. In merit-based sortition it moved the apparent optimal percentile from $20$--$30\%$ to
+$60$--$85\%$ and inverted the ranking of mechanisms. The remedy is simple: score before you
+select, and check against ground truth whenever you can.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
