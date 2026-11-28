@@ -39,7 +39,9 @@ member $0.078$ above its true accuracy, nine times what the selection itself los
 validation set roughly halves the bias, the independent formula then overstates it by up to
 tenfold, and the conditional formula is accurate for moderate selection. Of three remedies that
 need no extra data, a bootstrap correction has the lowest error in 13 of 15 settings; splitting
-the validation set removes the bias but makes both the estimate and the choice worse.
+the validation set removes the bias but makes both the estimate and the choice worse. Computed
+from empirical-Bayes estimates instead of true accuracies, the formula itself becomes a
+correction that is the most accurate one for moderate selection on independent samples.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -82,7 +84,8 @@ digits, breast-cancer and covertype~\cite{blackard1999covertype} data, with the 
 run by run (Section~\ref{sec:results}).
 \item \emph{An evaluation of three remedies} that need no extra data: a bootstrap correction,
 empirical Bayes, and splitting the validation set, scored per run for bias, error, regret and
-interval coverage (Section~\ref{sec:correct}).
+interval coverage, and a test of the formula with estimated instead of true accuracies
+(Section~\ref{sec:correct}).
 \end{enumerate}
 
 % ===========================================================================
@@ -308,6 +311,28 @@ than the raw score in 13 of 15 settings, and choosing on half the data raises th
 $1.2$--$2.3\times$. The bootstrap and empirical-Bayes values bracket the truth on average, but in a
 single run they contain it only $15$--$44\%$ of the time, so the pair is not an interval estimate.
 
+\paragraph*{Theorem~\ref{thm:discrete} without the truth} The exact prediction needs each
+candidate's true accuracy $q_j$, which a practitioner does not have. We therefore plug in
+estimates from the logged scores alone, either the candidate's own score (\emph{naive}) or its
+empirical-Bayes posterior mean (\emph{EB}), and subtract the resulting prediction from the
+reported score (Table~\ref{tab:plugin}; $500$ runs per setting, new samples). With independent
+validation samples, where the theorem is exact, the EB plug-in predicts $1.01$--$1.16$ of the
+measured bias for top-$27$ selection, and a plug-in correction has the lowest error of the
+feasible estimates in $5$ of $8$ settings, against $3$ for the bootstrap. For best of $81$ it
+recovers only $48$--$86\%$: the winner's plug-in accuracy is itself inflated by selection,
+which places its flip point too high. With one shared validation set the independent kernel
+over-corrects ($1.2$--$6.7\times$), and the bootstrap is the best feasible estimate in all $8$
+settings.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Theorem~\ref{thm:discrete} with plug-in accuracies instead of the truth: ratio of
+predicted to measured bias, and RMSE of the reported score after subtracting the prediction,
+against the raw score and the bootstrap correction ($500$ runs; bold: lowest RMSE). $k/n$: keep $k$ of $n=81$ candidates; $m$: validation examples.}
+\label{tab:plugin}
+\setlength{\tabcolsep}{2.2pt}
+\input{tables/plugin}
+\end{table}
+
 % ===========================================================================
 \section{Recommendations}
 
@@ -317,9 +342,10 @@ Successive halving's final round does this; one validation set reused for select
 reporting does not.
 \item When no fresh examples exist, report the bootstrap-corrected score beside the raw one.
 Splitting the validation set is unbiased but costs accuracy in both the estimate and the choice.
-\item To judge whether a reported improvement can survive the bias, compute
-Theorem~\ref{thm:discrete} with plug-in estimates of $q_j$, or Proposition~\ref{prop:cond} with the
-item-level covariance when the validation set is shared.
+\item With independent validation samples and moderate selection, subtract
+Theorem~\ref{thm:discrete} computed with empirical-Bayes estimates of $q_j$; it is the most
+accurate correction we tested there. For extreme selection or a shared validation set, use the
+bootstrap.
 \item Test any bias prediction paired, run by run; averages of prediction and measurement are too
 noisy to compare.
 \end{enumerate}

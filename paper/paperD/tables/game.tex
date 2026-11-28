@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{regret (\% of gap)} & \multicolumn{2}{c}{attackers' share}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Pool & Defender & honest & milk & flood & milk & flood\\
+\midrule
+Fixed & pct. tuned, $P=50$ & 1 & 12 & 104 & 8\% & 28\%\\
+ & pct. minimax, $P=30$ & 38 & 60 & 38 & 25\% & 13\%\\
+ & D-UCB tuned, $\gamma=0.85$ & 0 & 6 & 290 & 9\% & 51\%\\
+ & D-UCB minimax, $\gamma=0.98$ & 35 & 6 & 55 & 5\% & 20\%\\
+\midrule
+Evolving & pct. tuned, $P=50$ & 3 & 6 & 57 & 7\% & 24\%\\
+ & pct. minimax, $P=40$ & 14 & 5 & 36 & 6\% & 17\%\\
+ & D-UCB tuned, $\gamma=0.75$ & 0 & 1 & 142 & 8\% & 38\%\\
+ & D-UCB minimax, $\gamma=0.9$ & 20 & 5 & 40 & 7\% & 21\%\\
+\bottomrule
+\end{tabular}

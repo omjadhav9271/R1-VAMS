@@ -80,6 +80,37 @@ for d, name in DS:
 L += [r'\bottomrule', r'\end{tabular}']
 open(os.path.join(TAB, 'corrections.tex'), 'w').write('\n'.join(L) + '\n')
 
+# ---- Table: Theorem 1 without truth (paperC_plugin.py)
+PL = {}
+for f in ('paperC_plugin_results.json', 'paperC_plugin_results_covtype.json'):
+    if os.path.exists(os.path.join(H, f)): PL.update(json.load(open(os.path.join(H, f))))
+NM = {'digits': 'Digits', 'breast_cancer': 'Breast', 'covtype': 'Covert.'}
+L = [r'\begin{tabular}{llrrrrrrr}', r'\toprule',
+     r' & & & \multicolumn{2}{c}{pred./meas.} & \multicolumn{4}{c}{RMSE ($\times10^{-3}$)}\\',
+     r'\cmidrule(lr){4-5}\cmidrule(lr){6-9}',
+     r' & Data & $k/n$, $m$ & naive & EB & raw & naive & EB & boot\\', r'\midrule']
+for reg in ('indep', 'shared'):
+    first = True
+    for d in ('digits', 'breast_cancer', 'covtype'):
+        for m, k in ((50, 1), (300, 1), (30, 27)):
+            key = f"{d}|{reg}|m={m}|k={k}"
+            if key not in PL: continue
+            r = PL[key]; feas = {e: r['rmse'][e] for e in ('raw', 'naive', 'eb', 'boot')}; b = min(feas.values())
+            rm = [(r'\textbf{%.1f}' if v == b else '%.1f') % (1000 * v) for v in feas.values()]
+            sel = '1/81' if k == 1 else '27/81'
+            L.append(f"{'indep.' if reg == 'indep' and first else 'shared' if first else ''} & {NM[d]} & {sel}, {m} & "
+                     f"{r['pred']['naive']/r['bias']:.2f} & {r['pred']['eb']/r['bias']:.2f} & " + ' & '.join(rm) + r'\\')
+            first = False
+    if reg == 'indep': L.append(r'\midrule')
+L += [r'\bottomrule', r'\end{tabular}']
+open(os.path.join(TAB, 'plugin.tex'), 'w').write('\n'.join(L) + '\n')
+for reg in ('indep', 'shared'):
+    for k in (1, 27):
+        ks = [x for x in PL if f'|{reg}|' in x and x.endswith(f'k={k}')]
+        print(f"plugin {reg} k={k}: EB ratio {min(PL[x]['pred']['eb']/PL[x]['bias'] for x in ks):.2f}-{max(PL[x]['pred']['eb']/PL[x]['bias'] for x in ks):.2f}"
+              f" naive {min(PL[x]['pred']['naive']/PL[x]['bias'] for x in ks):.2f}-{max(PL[x]['pred']['naive']/PL[x]['bias'] for x in ks):.2f}"
+              f" best feasible RMSE: " + str({x.split('|')[0] + x.split('|')[2]: min(('raw','naive','eb','boot'), key=lambda e: PL[x]['rmse'][e]) for x in ks}))
+
 # ---- numbers quoted in the prose
 ins = sum(EB[k]['eb'] <= EB[k]['true'] <= BO[k]['corrected'] for k in EB); print(f"bracket holds on average {ins}/{len(EB)}")
 print("per-run coverage:", sorted(round(v['coverage'], 2) for v in CR.values()))

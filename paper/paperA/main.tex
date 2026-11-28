@@ -586,144 +586,69 @@ induces.}
 
 \subsection{Why: the control signal is estimator noise}
 For $n$ observations with standard deviation $s$, the sampling standard deviation of the
-sample standard deviation is approximately $s/\sqrt{2n}$. Table~\ref{tab:noise} compares
-this floor with the measured epoch-to-epoch variability of $\sigma_{A,t}$ under fixed
-$P=25\%$. In every pool the signal fluctuates at the floor (ratio $1.01$--$1.03$, apart
-from an artefact noted in the table), and its lag-1 autocorrelation is indistinguishable
-from zero ($\le0.03$). There is no persistent component for a controller to track. The
-reason is structural. Merit selection compresses the latent spread of the active set to
-about $0.07$--$0.08$, against observation noise $V=0.2$, so $\sigma_{A,t}^2\approx V^2+\mathrm{Var}(\tilde Q\mid A)$ is dominated by
-the noise term. Equation~\eqref{eq:vams} therefore steers $P_t$ with a quantity that is,
-to measurement precision, independent noise.
+sample standard deviation is approximately $s/\sqrt{2n}$. Under fixed $P=25\%$ (epochs
+200--999, $100$ seeds) the epoch-to-epoch standard deviation of $\sigma_{A,t}$ is
+$0.021$--$0.027$ in three pools, against a floor of $0.021$--$0.026$ (ratio $1.01$--$1.03$),
+and $0.032$ against $0.027$ in the shrinking pool, whose population falls below
+$N_{\mathrm{act}}$, so that $n=N_{\mathrm{act}}$ understates its floor, and its lag-1 autocorrelation is at most $0.03$. There is no
+persistent component for a controller to track. The reason is structural. Merit selection
+compresses the latent spread of the active set to about $0.07$--$0.08$, against observation
+noise $V=0.2$, so $\sigma_{A,t}^2\approx V^2+\mathrm{Var}(\tilde Q\mid A)$ is dominated by the
+noise term, and Equation~\eqref{eq:vams} steers $P_t$ with what is, to measurement
+precision, independent noise.
 
-\begin{table}[t]\centering\small
-\caption{Variability of the VAMS control signal $\sigma_{A,t}$ (fixed $P=25\%$, epochs
-200--999, $100$ seeds) against the sampling-noise floor $s/\sqrt{2n}$.}
-\label{tab:noise}
-\begin{tabular}{lrrrr}
-\toprule
-Pool & sd$(\sigma_{A,t})$ & floor $s/\sqrt{2n}$ & ratio & lag-1 autocorr.\\
-\midrule
-Fixed     & $0.0213$ & $0.0211$ & $1.01$ & $+0.004$\\
-Growing   & $0.0269$ & $0.0261$ & $1.03$ & $+0.023$\\
-Shrinking & $0.0318$ & $0.0266$ & $1.19^{\dagger}$ & $+0.027$\\
-Evolving  & $0.0267$ & $0.0261$ & $1.02$ & $+0.010$\\
-\bottomrule
-\end{tabular}
-
-\smallskip\raggedright\footnotesize $^{\dagger}$The floor uses $n=N_{\mathrm{act}}$. Without
-growth the shrinking pool falls below $N_{\mathrm{act}}$ (to ${\approx}14$ participants by
-the last epoch), so the true floor is higher and the ratio overstates.
-\end{table}
-
-\begin{remark}
-There is also a reason in principle. $P$ sets the optimism credited to \emph{every}
-unobserved participant alike, while the information that should govern optimism is
-per participant: how long each has gone unobserved. A scalar control cannot carry it,
-however it is computed. Per-participant exploration is a different mechanism, which we
-study separately.
-\end{remark}
 
 % ===========================================================================
 \section{A Hindsight Bound on Two-Phase Schedules}
 \label{sec:headroom}
 
-Refuting rules one at a time invites the objection that a better rule exists. A partial
-answer is to ask how much \emph{any} time-varying $P$ of a given form could gain, with
-hindsight no online rule has. We search two-phase schedules, $P_t=p_1$ for $t<t_0$ and
-$p_2$ afterwards, with $p_1,p_2\in\{10,15,20,25,30,40,60\}\%$ and $t_0\in\{50,150,400\}$.
-That is $133$ schedules, including the $7$ constants. We select the best schedule and the
-best constant on $50$ tuning seeds and report two numbers. The \emph{oracle gain} is their
-difference on those same seeds. The schedule set contains the constants, and the best of
-$133$ noisy candidates is inflated more than the best of $7$, so the oracle gain tends to
-overstate what a schedule of this form can gain. The \emph{held-out gain} re-scores both
-picks on $100$ disjoint seeds, paired.
-
-\begin{table}[t]\centering\small
-\caption{Two-phase schedules ($p_1{\to}p_2$ at epoch $t_0$) against the best constant $P$,
-on $M_1$. Oracle: both picked and scored on $50$ tuning seeds. Held-out: the same picks
-re-scored on $100$ disjoint seeds, paired; gains in units of $10^{-3}$. Every
-held-out interval lies inside $\pm\varepsilon=\pm5$ (TOST $p<0.002$), so all four are
-equivalent.}
-\label{tab:headroom}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrrrr}
-\toprule
-Pool & const. & schedule & oracle & held-out & 95\% CI\\
-\midrule
-Fixed     & $20\%$ & $30{\to}15$ @$50$  & $+2.2$ & $+1.7$ & $[+1.4,+2.0]$\\
-Growing   & $25\%$ & $10{\to}25$ @$150$ & $+0.3$ & $-0.1$ & $[-0.3,+0.1]$\\
-Shrinking & $30\%$ & $40{\to}20$ @$50$  & $+1.5$ & $+2.1$ & $[+1.8,+2.4]$\\
-Evolving  & $25\%$ & $40{\to}25$ @$50$  & $+1.9$ & $+1.8$ & $[-0.3,+3.9]$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:headroom} gives the results. The oracle gain is at most $0.0022$ in every
-pool. On held-out seeds the gain is at most $0.0021$, which is $42\%$ of $\varepsilon$ and
-about $4\%$ of the merit-over-random gap, and each selected schedule is equivalent to its
-constant within $\pm\varepsilon$. The gain is nonetheless real in two pools: in Fixed and Shrinking
-the held-out interval excludes zero. (In Shrinking the held-out gain exceeds the oracle
-gain, because the oracle subtracts a constant that was also selected on the tuning seeds;
-the oracle overstates on average, not in every sample.) The winning
-schedules share a shape. In the three pools that start with $80$--$100$ participants they
-front-load turnover, holding $P$ at $30$--$40\%$ for the first $50$ epochs and then
-lowering it: turnover is worth most early, while most participants have barely been
-observed. The Growing pool, which starts with $8$ participants and so has little to
-explore early, gains nothing.
-
-This bounds a specific, open-loop family. It does not rule out closed-loop policies that
-respond to events in a way no fixed schedule can. It is also specific to the base model,
-with fixed latent quality: Section~\ref{sec:vams} shows that latent drift moves the optimal
-$P$, so a drift-aware rule could gain. What the bound shows is that, in the base model,
-the room for a time-varying $P$ is small. The little there is comes from an early
-exploration phase, not from tracking the volatility that VAMS responds to.
+Refuting rules one at a time invites the objection that a better rule exists. We
+therefore ask how much \emph{any} two-phase schedule, $P_t=p_1$ for $t<t_0$ and $p_2$
+afterwards ($p_1,p_2\in\{10,15,20,25,30,40,60\}\%$, $t_0\in\{50,150,400\}$; $133$ schedules
+including the $7$ constants), could gain with hindsight. The best schedule and the best
+constant are picked on $50$ tuning seeds. Their difference there, the \emph{oracle gain}, is
+at most $0.0022$ in every pool, and it overstates, since the best of $133$ noisy candidates
+is inflated more than the best of $7$. Re-scored on $100$ disjoint seeds, paired, the gain
+is at most $0.0021$ ($42\%$ of $\varepsilon$, about $4\%$ of the merit-over-random gap) and
+every schedule is equivalent to its constant (TOST $p<0.002$). The gain is nonetheless real
+in the fixed and shrinking pools, where the held-out interval excludes zero ($+1.7$ and
+$+2.1\times10^{-3}$). The winning schedules share a shape: in the three pools that start
+with $80$--$100$ participants they hold $P$ at $30$--$40\%$ for the first $50$ epochs and then
+lower it, because turnover is worth most while participants have barely been observed; the
+growing pool, which starts with $8$, gains nothing. The bound covers an open-loop family in
+the base model with fixed latent quality; drift moves the optimal $P$
+(Section~\ref{sec:vams}), so a drift-aware rule could gain. What it shows is that the room
+for a time-varying $P$ is small, and that what little there is comes from early exploration,
+not from tracking volatility.
 
 % ===========================================================================
 \section{An Evaluation Protocol for Selection Mechanisms}
 \label{sec:protocol}
 
-Each failure we encountered is cheap to prevent once named. We recommend the following
-for any study that evaluates a mechanism which selects agents on noisy observations.
-
-\paragraph*{1. Score before you select} Measure the population that \emph{delivered} the
-epoch's work, before the selection rule has used those observations ($M_1$). If a
-post-selection quantity is needed, score it on fresh observations only. Any quantity that
-reuses the observations that drove a selection is conditioned on it
-(Theorem~\ref{thm:pivot}). Industrial practice in a neighbouring setting already separates
-the two: in one deployment of population-based training, members compete on a validation set
-and final performance is verified on a third set that the networks never saw in training or
+Each failure we met is cheap to prevent once named. For any study of a mechanism that
+selects agents on noisy observations:
+\begin{enumerate}
+\item \emph{Score before you select.} Measure the population that \emph{delivered} the
+epoch's work ($M_1$); score any post-selection quantity on fresh observations only. In one
+deployment of population-based training, members compete on a validation set and final
+performance is verified on a set never used in training or
 competition~\cite{chen2019pbtwaymo}.
-
-\paragraph*{2. Check against latent truth} In simulation the latent qualities are known,
-so computing $M_3$ costs one line of code. A disagreement between the reported metric and
-$M_3$ is the most direct test for this class of bug. It would have caught ours on the
-first run.
-
-\paragraph*{3. Ask whether the bias moves with the treatment} A constant offset is
-harmless for ranking. A bias that scales with turnover, exploration rate, or any other
-quantity the treatment changes is not. Plot the metric's gap to ground truth against the
-treatment variable (Figure~\ref{fig:churn}).
-
-\paragraph*{4. Separate adaptation from its average} An adaptive rule changes both how a
-parameter responds and where it sits on average. Compare it with a static rule fixed at
-its \emph{realised mean} parameter, not only with the default (Figure~\ref{fig:meanP}).
-
-\paragraph*{5. Tune and test on different seeds} Hyperparameters chosen on the evaluation
-seeds inherit the optimizer's curse~\cite{smith2006optimizer,cawley2010overfitting}. Use
-disjoint tuning seeds, and paired comparisons on common seeds for power.
-
-\paragraph*{6. State nulls as equivalence} Fix a smallest effect size of interest in
-advance and report two one-sided tests~\cite{lakens2017equivalence}. At $n=10$ seeds per
-arm, a two-sample test has $80\%$ power only for $d\ge1.33$ ($1.51$ at $n=8$), so a non-significant
-result at that sample size is nearly uninformative in either direction.
-
-\paragraph*{7. Audit what you cannot rerun} A metric that was logged after selection can be
-audited without rerunning anything: compute each fielded participant's flip point from the
-logged scores and the rule, and average the noise kernel of Theorem~\ref{thm:pivot} at it,
-with latent quality replaced by the participant's own estimate. The audit is accurate when
-that estimate is unbiased (Section~\ref{sec:when}), and its size relative to the reported
-effect says whether a conclusion can survive the bias.
+\item \emph{Check against latent truth.} In simulation $M_3$ costs one line of code; it
+would have caught our bug on the first run.
+\item \emph{Ask whether the bias moves with the treatment.} A constant offset is harmless
+for ranking; one that scales with turnover or exploration is not (Figure~\ref{fig:churn}).
+\item \emph{Separate adaptation from its average.} Compare an adaptive rule with a static
+rule at its \emph{realised mean} parameter (Figure~\ref{fig:meanP}).
+\item \emph{Tune and test on different seeds}, paired on common
+seeds~\cite{smith2006optimizer,cawley2010overfitting}.
+\item \emph{State nulls as equivalence}~\cite{lakens2017equivalence}. At $n=10$ seeds per
+arm a two-sample test has $80\%$ power only for $d\ge1.33$, so a non-significant result is
+nearly uninformative.
+\item \emph{Audit what you cannot rerun.} Compute each fielded participant's flip point
+from the logged scores and the rule and average the kernel of Theorem~\ref{thm:pivot} at
+it, with latent quality replaced by the participant's own estimate
+(Section~\ref{sec:when}).
+\end{enumerate}
 
 % ===========================================================================
 \section{Discussion and Limitations}

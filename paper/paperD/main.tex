@@ -42,7 +42,9 @@ once every $\tau$ epochs must give $S$ Sybils at least $S/\tau$ slots per epoch,
 Sybil share of the bandit rules follows this bound until it saturates. Defences inside the
 selection rule therefore cannot stop flooding under drift. Evicting identities with a bad record
 is free without drift but forfeits up to $97\%$ of the mechanism's gain over random selection
-with it; the number of identities must be limited outside the rule.
+with it. When milkers best-respond and the defender retunes its forgetting rate, the best
+compromise still forfeits $36$--$55\%$ of the gain in its worst condition: the number of
+identities must be limited outside the rule.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -83,7 +85,9 @@ tracks drift can resist flooding, checked against the measured Sybil share
 \item \emph{Defences and their price.} Duplicate detection stops copycats, and a pairwise version
 survives copiers that add noise, up to its tolerance; evicting
 identities with a bad record stops flooding only without drift and is very costly with it; the
-newcomer prior of~\cite{companionB} is weak against flooding (Section~\ref{sec:defences}).
+newcomer prior of~\cite{companionB} is weak against flooding; and when the attacker best-responds
+and the defender retunes its forgetting rate, the best compromise still forfeits $36$--$55\%$ of
+the gap in its worst condition (Section~\ref{sec:defences}).
 \end{enumerate}
 
 % ===========================================================================
@@ -265,10 +269,44 @@ percentile, the Sybil share of D-UCB and TS under flooding at $0.5$ falls only f
 $6$--$50\%$. The prior delays a Sybil's first selection, but discounting erodes it, and the damage
 comes from re-examining Sybils already known to be bad.
 
+\paragraph*{When both sides adapt} The attacks so far use fixed strategies against rules tuned on
+honest pools. We therefore let both sides respond, at $\theta=0.1$ where the dilemma appears. The
+defender chooses its forgetting rate, $P\in\{30,\dots,80\}\%$ for percentile sortition or
+$\gamma\in\{0.75,\dots,1\}$ for D-UCB at its tuned $c$. Against each of these $12$
+configurations the milkers choose a best response from $12$ strategies (shirk margin
+$m\in[0,0.3]$, shirk quality $0$ or $0.1$), picked on $50$ tuning seeds and scored on the $100$
+evaluation seeds. A milker that maximises its own share of the active set barely shirks: its
+best response is a margin of $0.1$--$0.3$ against every configuration, and $M_1$ is then higher
+than on an honest pool in $22$ of $24$ cases. Milking is a threat only from a saboteur, so we
+let the milkers minimise $M_1$; their best response is then a margin of at most $0.05$ in all
+$24$. The defender scores each configuration by its regret in three conditions (honest pool,
+best-responding milkers, flooding at $0.5$), relative to the best configuration for that
+condition, and picks on the tuning seeds the one with the smallest worst-case regret
+(Table~\ref{tab:game}).
+
+\begin{table}[t]\centering\footnotesize
+\caption{Both sides adapt ($\theta=0.1$). Regret of a defender configuration in each condition,
+as \% of the gap: its shortfall from the best of all $12$ configurations in that condition.
+Tuned: the honest-tuned configuration; minimax: the smallest worst-case regret,
+picked on tuning seeds. Milkers best-respond to each configuration; $100$ evaluation seeds.}
+\label{tab:game}
+\setlength{\tabcolsep}{2pt}
+\input{tables/game}
+\end{table}
+
+The dilemma survives. Every honest-tuned rule is nearly optimal on an honest pool and against
+milkers (regret $0$--$12\%$) and loses $57$--$290\%$ of the gap to flooding. The configurations
+that resist flooding remember: D-UCB without discounting has a flooding regret of $0$--$3\%$
+and loses $93$--$96\%$ of the gap on an honest pool. The best compromise over all $12$
+configurations still has a worst-case regret of $55\%$ in the fixed pool and $36\%$ in the
+evolving pool. No forgetting rate is good against both drift and flooding.
+
 \paragraph*{Implication} Inside the selection rule, a network that must track drift cannot
 both re-examine every identity and resist flooding. The number of identities has to be limited
 outside the rule, for example by a stake or fee per identity; in our model a cost per identity
 lowers the flooding rate, and Table~\ref{tab:attacks} shows the damage falling steeply with it.
+The deployed network already does this: Allora charges each worker a registration fee per topic
+(1 ALLO on mainnet).
 
 % ===========================================================================
 \section{Related Work}
@@ -290,9 +328,9 @@ what flooding exploits.
 \section{Limitations}
 
 All results are simulations of one model, with Gaussian noise and Ornstein--Uhlenbeck drift.
-Each attack is one strategy; only the copier adapts to the defence, and only by adding noise.
-A copier whose noise approaches the observation noise is not caught by our detectors. Rules keep their honest-tuned
-configurations; a defender that tunes against a known attack may do better. Identity costs are
+Milkers best-respond within one strategy family and copiers only by adding noise; richer
+strategies, and attackers that combine milking with flooding, are untested.
+A copier whose noise approaches the observation noise is not caught by our detectors. Outside the game of Table~\ref{tab:game}, rules keep their honest-tuned configurations. Identity costs are
 represented only by the flooding rate, not modelled economically. Flooding Sybils are free to
 create, the worst case for the defender.
 
