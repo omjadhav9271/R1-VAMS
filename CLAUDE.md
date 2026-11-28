@@ -74,7 +74,7 @@ B: "deployed setting" paragraph (P 25%->5% in v0.16.0; 11/15 topics non-binding)
 Theorem 1 (Table plugin; EB plug-in best for moderate selection, indep samples). D: attacker-defender
 game (Table game; minimax worst-case regret 36-55%), registration fee fact. D copycat line from
 allora_collect.py still TO ADD when collection ends (1 exact duplicate pair so far, topic 18).
-IEEE AI-use disclosure sentence: user to write.
+AI-use disclosure REMOVED at user's request (2026-11-28); user will add it before submission (IEEE requires it in the Acknowledgment). Do not re-add unless asked.
 
 State: all four papers build in IEEE format and are packaged in `deliverables/`
 (A 8 pp, B 7 pp, C 6 pp, D 5 pp). Work is on main (merged 2026-11-23).
