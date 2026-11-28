@@ -247,6 +247,14 @@ where a falsely removed participant is never replaced, and nothing measurable el
 with noise comparable to the observation noise itself would need a correlation test over a longer
 window; we leave that arms race open.
 
+\paragraph*{Copies on a live network} We recorded every stored inference on the 15 active Allora
+mainnet topics for eight hours ($1{,}260$ topic-epochs, $261{,}225$ same-epoch pairs of inferers;
+on the four volatility topics the chain keeps only the 32 retained inferers per epoch). Exact
+copies are rare but real: one pair of addresses on a 20-minute topic submitted the same 16-digit
+value in 27 of 87 epochs, and one pair on a volatility topic did so twice. This is consistent with
+one operator running two identities, the case exact matching catches; noisy copies, which it does
+not, would not show up in this count.
+
 \begin{table*}[t]\centering\footnotesize
 \caption{Copiers that add noise of standard deviation $\epsilon$: copycats' share of the active set
 (\%, range over two pools, two drift rates and two rules, a fifth of identities copying), and each
