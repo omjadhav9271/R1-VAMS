@@ -315,8 +315,7 @@ participants by their running-mean score plus $c\sqrt{\log t/n_j}$ and imputes n
 inactive participants. Here the exploration constant $c$ drives turnover, as $P$ did.
 Over $c\in[0.02,2]$, $200$ seeds per point, the bias is positive at every setting in every
 pool, $M_1$ again matches latent truth, and the bias is linear in churn with slope $0.108$
-($R^2=0.91$), the same to three decimals as for percentile sortition. The agreement is specific to these
-parameters rather than a law: at four times the noise the two slopes are $0.25$ and $0.28$
+($R^2=0.91$), the same to three decimals as for percentile sortition. The agreement is not a law: it fails at four times the noise
 (Table~\ref{tab:pivot}). The damage again
 follows turnover. Where $c$ drives churn, tuning it on $M_2$ selects far too much
 exploration: $c=2$ instead of $0.2$ in the fixed pool and $c=1$ instead of $0.2$ in the
@@ -478,9 +477,7 @@ later is unrelated to its score at $t$ (survivors minus leavers within $\pm0.06$
 deviations, $95\%$ intervals by block bootstrap include zero). At $L=4$, once the rule has used
 the score, survivors had scored $0.87$--$0.98$ standard deviations above leavers. Their scores at
 $t$ put them $0.08$--$0.09$ standard deviations above the epoch mean; four epochs later they are
-$0.00$--$0.01$ \emph{below} it. Scored with the scores that selected it, the retained set looks
-better than average; on its next scores it is not. A dashboard reporting the former would show an
-improvement that is entirely selection. Relative performance barely persists in these topics:
+$0.00$--$0.01$ \emph{below} it. The retained set's apparent advantage is entirely selection. Relative performance barely persists in these topics:
 epoch-centred scores correlate at $0.05$--$0.07$ one epoch apart and at about $0$ from three. In
 the model without drift that is $V/\sigma_Q=\sqrt{(1-r)/r}\approx3.6$--$4.4$, the regime in which
 tuning on $M_2$ costs $64$--$80\%$ of the gain (Table~\ref{tab:shift}). This evidence is
@@ -690,6 +687,14 @@ parameter that controls turnover; it is predictable, auditable from logs, and vi
 network. In merit-based sortition it moved the apparent optimal percentile from $20$--$30\%$ to
 $60$--$85\%$ and inverted the ranking of mechanisms. The remedy is simple: score before you
 select, and check against ground truth whenever you can.
+
+\section*{Acknowledgment}
+This work was carried out with Claude (Anthropic), a large language model, used as a research
+assistant. Directed by the authors, it implemented the simulation engine and the analysis of the
+public Allora data, ran the experiments, and drafted and edited every section, including the
+proof of Theorem~\ref{thm:pivot}, the tables and the figures. The authors defined the research
+questions, approved the experimental design, reviewed all derivations, results and text, and are
+fully responsible for the paper. All reported numbers are produced by the scripts to be released.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

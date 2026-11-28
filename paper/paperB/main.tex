@@ -220,11 +220,10 @@ any other boundary. At $\tau=1000$ SW-UCB never drops an observation and is the 
 UCB with $\alpha_f=0$; in the fixed pool without drift both families pick it, and their runs
 are identical.
 
-\paragraph*{The baseline's own forgetting rate} Percentile sortition has a forgetting rate too,
-the EMA weight $\alpha$, which Table~\ref{tab:grids} fixes at $0.1$ as in~\cite{kruijssen2024}.
-To check that this does not handicap it under drift, we also tuned it jointly over
-$P\in[5,100]\%$ ($14$ values) and $\alpha\in[0.005,1]$ ($12$ values) on the same seeds, with no
-pick on a boundary. The best $\alpha$ is $0.02$--$0.05$ without drift and $0.15$--$0.2$ at
+\paragraph*{The baseline's own forgetting rate} Percentile sortition's EMA weight $\alpha$ is
+fixed at $0.1$ as in~\cite{kruijssen2024}; to check that this does not handicap it, we also tuned
+it jointly over $P\in[5,100]\%$ and $\alpha\in[0.005,1]$ ($168$ configurations, no pick on a
+boundary). The best $\alpha$ is $0.02$--$0.05$ without drift and $0.15$--$0.2$ at
 $\theta=0.1$, but it gains at most $0.0008$, $2.9\%$ of the gap, in any cell. Against this
 baseline D-UCB's verdicts are unchanged ($5$ wins, $0$ losses, $7$ equivalent; deployed as in
 Section~\ref{sec:deploy}, $4$/$0$/$8$), as are UCB's; SW-UCB loses in $4$ cells instead of $2$,
@@ -360,8 +359,7 @@ one. TS loses once and is inconclusive once. SW-UCB loses in $7$ settings, inclu
 without drift, because its drift-agnostic window ($\tau=10$ or $25$) forgets too fast there.
 UCB loses in $6$, all of them under drift.
 
-\paragraph*{Two adaptive baselines} Two further non-stationary families answer the
-objection that D-UCB is simply the best of a weak field. \emph{Change-detection UCB}
+\paragraph*{Two adaptive baselines} To test whether D-UCB merely leads a weak field: \emph{Change-detection UCB}
 (CD-UCB) keeps undiscounted statistics and resets a participant's when the means of the two
 halves of its last $w$ observations differ by more than $b$, in the style of
 CUSUM-UCB~\cite{liu2018cusum} and M-UCB~\cite{cao2019mucb}. \emph{Bandit-over-Bandits}
@@ -493,17 +491,15 @@ identities.
 \section{Discussion and Limitations}
 
 \paragraph*{What the percentile was doing} Percentile sortition's $P$ is a crude form of
-staleness-aware optimism: everyone unobserved is regranted the same score every epoch.
-Under strong drift that crude form, retuned, is as good as anything we tested, which is why
-retuned static is hard to beat. Its weakness is that the right $P$ depends on the drift rate,
-which an operator does not know. D-UCB makes optimism per participant and proportional to
-staleness, and one configuration then works across conditions. The newcomer prior completes
-the correspondence: the percentile survives as the prior, not as the score.
+staleness-aware optimism: everyone unobserved is regranted the same score every epoch. Retuned
+for strong drift it is as good as anything we tested, but the right $P$ depends on a drift rate
+the operator does not know. D-UCB makes optimism per participant and proportional to staleness,
+so one configuration works across conditions; the percentile survives as the newcomer prior.
 
 \paragraph*{The deployed setting} Allora's chain runs percentile sortition with $\alpha=0.1$,
 rewards at most $32$ inferers per topic, and has lowered $P$ from $25\%$ to $5\%$ (release
-v0.16.0). Its public state shows how far real topics are from our cells. Of $15$ mainnet topics
-($2000$ epochs each, November 2026), $11$ score every inferer, so selection does not bind. In
+v0.16.0). Of its $15$ mainnet topics ($2000$ epochs each, November 2026), $11$ score every inferer, so
+selection does not bind. In
 the other four, $725$--$771$ inferers compete for $32$ places; $3.5$--$4.1\%$ of the scored set
 is replaced each epoch, and a dropped inferer returns after a median of $3$ epochs. There, an
 inferer's epoch-centred score correlates with its next at only $0.05$--$0.07$ and with later
@@ -518,12 +514,9 @@ long-lived the pool is. The attack is one strategy, worst case in its cost to th
 but not adaptive to the defence; collusion and strategic misreporting are out of scope. The equivalence margin is a
 judgement; all intervals are reported.
 
-\paragraph*{A methodological note} Before this protocol, an analysis that fixed $P$ and $c$
-across drift rates and picked the forgetting rate on the seeds it reported concluded that UCB
-with forgetting beats percentile sortition under drift. Tuning each family on held-out seeds
-for each drift rate reversed that conclusion. The companion paper~\cite{companionA} documents
-a related failure; together they argue that a mechanism's evaluation deserves as much care as
-its design.
+\paragraph*{A methodological note} An earlier analysis that fixed $P$ and $c$ across drift
+rates and picked the forgetting rate on the seeds it reported found that UCB with forgetting
+beats percentile sortition under drift; held-out tuning per drift rate reversed it.
 
 \section{Conclusion}
 Uncertainty-directed selection improves merit sortition when the pool is stationary, and
@@ -532,6 +525,14 @@ Discounted UCB has that property, never loses to tuned percentile sortition, and
 knowledge of the drift rate. Undefended, its optimism about new identities is exploitable;
 with a newcomer prior at the percentile it resists whitewashing, at a price paid only where
 honest newcomers are frequent.
+
+\section*{Acknowledgment}
+The authors acknowledge the use of Claude (Anthropic), a large language model, as a research
+assistant: at the authors' direction it coded the selection rules, tuning grids and attack
+simulations, executed them, and wrote and revised the draft of all sections, including
+Proposition~\ref{rem:stale}, the tables and the figures. Research questions, design decisions and
+the final review of every result and sentence were the authors', who accept full responsibility for
+the content. Released scripts regenerate each reported number.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
