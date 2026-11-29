@@ -213,3 +213,12 @@ The user wants Claude to reason critically, decide the highest-value next step t
 papers, and execute it — not pause for confirmation or run status-only checks. Report results
 honestly, including when they overturn an earlier claim. The user owns git history and
 prefers to push or merge themselves.
+
+**2026-11-29 (improvements per critical review):** A: Kaggle leaderboards (`paperA_kaggle.py`, data from
+private Kaggle kernel `kaggle/metalb`): public top-10% inflated 0.49 noise units (74% of 537 comps),
+grows with V/sigma_Q 0.24->0.75; Gaussian plug-in overpredicts ~2.5x (stated). A now 8 pp + refs on p9.
+B: Proposition 2 (newcomer threshold n0* = c^2 Lambda/(kappa-p)^2), consistent with measured thresholds
+(~65x between pools); not reframed as an attack paper (would overlap D). C: CIFAR-10 grid of 81 CNNs
+(`kaggle/cifar/cifar_grid.py` on Kaggle GPU; `PAPERC_DATA=cifar10`): exact (paired -0.0004+-0.0048),
+bias 0.078 vs regret 0.031, bootstrap best in 3/3 shared. D: Theorem 1 forgetting dilemma
+(share x milking run bounded below independent of gamma), `paperD_dilemma.py`. Pages A9 B8 C6 D6.

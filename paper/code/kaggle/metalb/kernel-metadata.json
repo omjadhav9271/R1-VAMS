@@ -1,0 +1,13 @@
+{
+ "id": "omjadhav9271/r1vams-metalb",
+ "title": "r1vams metalb",
+ "code_file": "metalb.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": ["kaggle/meta-kaggle"],
+ "competition_sources": [],
+ "kernel_sources": []
+}

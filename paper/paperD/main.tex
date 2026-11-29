@@ -12,6 +12,7 @@
 \setlength{\emergencystretch}{2em}
 
 \newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
 
 \begin{document}
 
@@ -39,7 +40,9 @@ in opposite directions. Rules that forget, which drift requires, resist milking 
 $8$--$12\%$ of the active set against $18$--$32\%$ under percentile sortition) but hand flooding
 Sybils up to half the active set. We show why: a rule that re-examines every identity at least
 once every $\tau$ epochs must give $S$ Sybils at least $S/\tau$ slots per epoch, and the measured
-Sybil share of the bandit rules follows this bound until it saturates. Defences inside the
+Sybil share of the bandit rules follows this bound until it saturates. For discounted rules we
+prove that the guaranteed Sybil share times the length of a milking run is bounded below
+independently of the discount, so no forgetting rate escapes both. Defences inside the
 selection rule therefore cannot stop flooding under drift. Evicting identities with a bad record
 is free without drift but forfeits up to $97\%$ of the mechanism's gain over random selection
 with it. When milkers best-respond and the defender retunes its forgetting rate, the best
@@ -80,7 +83,9 @@ paired and Holm-corrected (Section~\ref{sec:attacks}).
 \item \emph{The forgetting dilemma.} Under drift, rules that forget resist milking but give
 flooding Sybils up to half the active set, while percentile sortition does the opposite.
 \item \emph{A Sybil--staleness bound} (Proposition~\ref{prop:staleness}) explaining why no rule that
-tracks drift can resist flooding, checked against the measured Sybil share
+tracks drift can resist flooding, and a \emph{forgetting-dilemma theorem}
+(Theorem~\ref{thm:dilemma}) showing that for discounted rules the guaranteed Sybil share times the
+milking run is bounded below independently of the discount, both checked against simulation
 (Section~\ref{sec:staleness}).
 \item \emph{Defences and their price.} Duplicate detection stops copycats, and a pairwise version
 survives copiers that add noise, up to its tolerance; evicting
@@ -211,6 +216,49 @@ no longer enough slots to keep the guarantee. Percentile sortition does not foll
 its Sybil share grows much more slowly with $S$ and peaks at about $55\%$. It does not owe each
 identity a re-examination; it credits every inactive identity with the same percentile, so Sybils
 compete with idle honest participants for a turnover that $P$ fixes.
+
+Proposition~\ref{prop:staleness} covers one side of the dilemma. For discounted rules both sides
+can be stated with the same discount, which shows that no choice of it escapes.
+
+\begin{theorem}[Forgetting dilemma]\label{thm:dilemma}
+Consider D-UCB with discount $\gamma\in(0,1)$ and bonus constant $c$, write
+$\ell=\log(1/\gamma)$, and hold the selection cutoff $\kappa$ fixed, with noiseless observations.
+\begin{enumerate}
+\item[(i)] \emph{Milking.} An identity whose record is a long run of observations at quality
+$q_h>\kappa$ stays selected for at least $K(\gamma)=\lfloor\log(q_h/\kappa)/\ell\rfloor$
+consecutive epochs in which it delivers quality~$0$.
+\item[(ii)] \emph{Flooding.} An identity dropped with estimate $\hat\mu<\kappa$, $\Delta=\kappa-\hat\mu>c$, regains
+an index of at least $\kappa$ within $\tau(\gamma)=\lceil\log(\Delta^2/(c^2(1-\gamma)))/\ell\rceil$
+unobserved epochs, so Proposition~\ref{prop:staleness} applies with $\tau=\tau(\gamma)$ while slots suffice.
+\item[(iii)] \emph{The product.} If $S$ such Sybils are alive and the bound of~(ii) is below one,
+\begin{equation}\label{eq:dilemma}
+\frac{S}{\tau(\gamma)N_{\mathrm{act}}}\,\big(K(\gamma)+1\big)\ \ge\ \frac{S}{N_{\mathrm{act}}}\cdot
+\frac{\log(q_h/\kappa)}{\log\!\big(\Delta^2/(c^2\gamma(1-\gamma))\big)} .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{IEEEproof}
+(i) While an identity is observed, D-UCB updates $N\leftarrow\gamma N+1$ and $S\leftarrow\gamma S+x$.
+After a long run at $q_h$, $N=1/(1-\gamma)$ and $S=q_h/(1-\gamma)$; after $k$ observations of $0$,
+$N$ is unchanged and $S=\gamma^kq_h/(1-\gamma)$, so the estimate is $\gamma^kq_h$. The index is at
+least the estimate, which is at least $\kappa$ while $k\le\log(q_h/\kappa)/\ell$.
+(ii) By the re-examination bound of~\cite{companionB}, the index reaches $\kappa$ once
+$\gamma^u\le c^2\log L/(n\Delta^2)$, with $\log L\ge1$ and discounted count $n\le1/(1-\gamma)$; so
+$\gamma^u\le c^2(1-\gamma)/\Delta^2$ suffices. (iii) $K+1\ge\log(q_h/\kappa)/\ell$ and
+$\tau\le\log(\Delta^2/(c^2(1-\gamma)))/\ell+1=\log(\Delta^2/(c^2\gamma(1-\gamma)))/\ell$; the
+factors of $\ell$ cancel. The right side is positive because $\gamma(1-\gamma)\le1/4$ and $\Delta>c$.
+\end{IEEEproof}
+
+Forgetting more slowly ($\gamma\to1$, $\ell\to0$) shrinks the guaranteed Sybil share in proportion
+to $\ell$ and lengthens the milking run in proportion to $1/\ell$; their product moves only through
+a logarithm of $1/(1-\gamma)$. Lowering the bonus $c$ instead lengthens $\tau$, which lowers the
+Sybil bound but slows the re-examination drift needs~\cite{companionB}, and leaves $K$ unchanged. The bounds are loose (with the
+tuned $\gamma=0.9$, $c=0.1$, $q_h=0.3$, $\kappa=\Delta=0.2$: $K=3$, $\tau\le36$, against a measured
+$\tau_{\mathrm{eff}}$ of $4.5$--$10$), but their direction is what the game data show. Across the
+D-UCB discounts of Section~\ref{sec:defences}, raising $\gamma$ from $0.75$ to $0.98$ lowers the
+Sybils' share under flooding at $0.5$ per epoch from $58\%$ to $20\%$ in the fixed pool and from
+$38\%$ to $7\%$ in the evolving pool, while the share that milkers maximising their own share
+reach rises from $22\%$ to $33\%$ and from $22\%$ to $41\%$, against an honest share of $20\%$.
 
 % ===========================================================================
 \section{Defences}

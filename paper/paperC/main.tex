@@ -31,8 +31,8 @@ whether it can be predicted or removed from what a practitioner logs, has not be
 We give an exact, distribution-free formula for the bias of any selection rule that is monotone
 in a candidate's own score, including the discrete scores and ties that accuracy on a finite
 validation set produces, and a conditional version for one validation set shared by all
-candidates. On 81 configurations of five model families on three datasets, and on PBT of neural
-networks, the formula matches the measured bias to within Monte Carlo error in every setting with
+candidates. On 81 configurations of five model families on three datasets, on 81 convolutional
+networks trained on CIFAR-10, and on PBT of neural networks, the formula matches the measured bias to within Monte Carlo error in every setting with
 independent validation samples. The bias is large: the best of 81 configurations on 50 examples
 is reported at an accuracy of $0.87$ when its true accuracy is $0.73$, and PBT reports its best
 member $0.078$ above its true accuracy, nine times what the selection itself loses. A shared
@@ -80,7 +80,8 @@ decentralized-network setting~\cite{companionA}.
 \item \emph{A conditional formula for shared validation sets}
 (Proposition~\ref{prop:cond}), where the noise is correlated across candidates, with its limits.
 \item \emph{Measurements on real pipelines}: best-of-$n$ selection, successive halving and PBT on
-digits, breast-cancer and covertype~\cite{blackard1999covertype} data, with the prediction tested
+digits, breast-cancer and covertype~\cite{blackard1999covertype} data, and a grid of 81
+convolutional networks on CIFAR-10~\cite{krizhevsky2009cifar}, with the prediction tested
 run by run (Section~\ref{sec:results}).
 \item \emph{An evaluation of three remedies} that need no extra data: a bootstrap correction,
 empirical Bayes, and splitting the validation set, scored per run for bias, error, regret and
@@ -257,6 +258,18 @@ round's bias, $0.0004$--$0.017$. Re-scoring on fresh data is the remedy of scori
 selecting~\cite{companionA}, built into the algorithm; a variant that reused one validation set
 across rounds would lose it.
 
+\paragraph*{Deep networks} To check that nothing depends on classical models, we trained a grid of
+81 small residual convolutional networks on the CIFAR-10 training set~\cite{krizhevsky2009cifar}
+(three learning rates, weight decays, widths and epoch budgets; SGD with a one-cycle schedule, crop
+and flip augmentation) on one GPU, and used the 10k test images as the pool. True accuracies span
+$0.54$--$0.91$. The formula is exact here too: for best of 81 on independent samples the paired
+difference is $-0.0004\pm0.0048$ at $m=50$ and $+0.0003\pm0.0014$ at $m=300$ (1000 runs), and in
+successive halving the prediction is within $0.97$--$1.02$ of the measurement in every round with
+bias above $0.01$ ($0.91$ in a final round with bias $0.005$). The bias is again larger than the cost of the choice: on 50 examples the winner
+is reported at $0.962$ when its true accuracy is $0.884$, a bias of $0.078$ against a regret of
+$0.031$; on one shared set of 50 the bias is $0.038$. Of the log-only remedies the bootstrap again
+has the lowest error in all three shared-set settings.
+
 \subsection{Shared validation sets}
 \label{sec:shared}
 
@@ -378,7 +391,8 @@ bias exactly in the multi-candidate, repeated selection these pipelines perform.
 Truth is accuracy on a fixed pool, and validation noise is subsampling from it. This makes truth
 exact, but omits the training randomness that also separates a configuration from its
 expectation. The configurations are random draws from five classical families, not a tuned search
-space, and the PBT runs are small (20 members, one-hidden-layer networks). We have not run
+space, and the PBT runs are small (20 members, one-hidden-layer networks); the CIFAR-10 grid
+covers one architecture family at small scale. We have not run
 best-of-$n$ sampling of language models with a reward model, which is the same selection.
 Proposition~\ref{prop:cond} is Gaussian and fails for extreme selection near an accuracy ceiling.
 We have not measured how often published work reports selection-time scores.

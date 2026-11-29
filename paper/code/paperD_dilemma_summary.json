@@ -1,0 +1,92 @@
+{
+ "Fixed|0.1|gamma=0.75": {
+  "milk_share": 21.465120000000006,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 58.22292,
+  "K": 1,
+  "tau": 10,
+  "product_bound": 0.13249321230379227
+ },
+ "Fixed|0.1|gamma=0.85": {
+  "milk_share": 25.566940000000006,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 50.89336,
+  "K": 2,
+  "tau": 21,
+  "product_bound": 0.11766481695700114
+ },
+ "Fixed|0.1|gamma=0.9": {
+  "milk_share": 28.89584,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 44.27371999999999,
+  "K": 3,
+  "tau": 36,
+  "product_bound": 0.10686332739585641
+ },
+ "Fixed|0.1|gamma=0.95": {
+  "milk_share": 31.93754,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 32.87049999999999,
+  "K": 7,
+  "tau": 86,
+  "product_bound": 0.09145857158881028
+ },
+ "Fixed|0.1|gamma=0.98": {
+  "milk_share": 32.457080000000005,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 20.20144,
+  "K": 20,
+  "tau": 263,
+  "product_bound": 0.07623645346391783
+ },
+ "Fixed|0.1|gamma=1.0": {
+  "milk_share": 31.347060000000006,
+  "milk_strategy": "milk m=0.2,lo=0.1",
+  "flood_share": 4.1421
+ },
+ "Evolving|0.1|gamma=0.75": {
+  "milk_share": 22.22090625,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 38.1720625,
+  "K": 1,
+  "tau": 21,
+  "product_bound": 0.06457328243381451
+ },
+ "Evolving|0.1|gamma=0.85": {
+  "milk_share": 28.8346875,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 27.8690625,
+  "K": 2,
+  "tau": 41,
+  "product_bound": 0.060836717451599374
+ },
+ "Evolving|0.1|gamma=0.9": {
+  "milk_share": 34.28575,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 21.451687500000006,
+  "K": 3,
+  "tau": 66,
+  "product_bound": 0.05781525929146302
+ },
+ "Evolving|0.1|gamma=0.95": {
+  "milk_share": 39.73100000000001,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 13.1748125,
+  "K": 7,
+  "tau": 149,
+  "product_bound": 0.05298676630167828
+ },
+ "Evolving|0.1|gamma=0.98": {
+  "milk_share": 40.58453125,
+  "milk_strategy": "milk m=0.2,lo=0.1",
+  "flood_share": 6.8684062500000005,
+  "K": 20,
+  "tau": 422,
+  "product_bound": 0.04749283187960181
+ },
+ "Evolving|0.1|gamma=1.0": {
+  "milk_share": 35.23271875,
+  "milk_strategy": "milk m=0.3,lo=0.1",
+  "flood_share": 3.3800625
+ }
+}

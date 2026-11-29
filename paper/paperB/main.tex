@@ -51,7 +51,9 @@ Infinite optimism for new identities invites whitewashing, and without a defence
 rule we test loses to percentile sortition under attack. A newcomer prior set at the
 percentile that merit sortition already imputes makes Discounted UCB never worse than
 percentile sortition at any attack strength, and better when a fifth of identities are
-adversarial; its price is paid only where honest newcomers arrive often.
+adversarial. We derive the prior strength above which whitewashing stops paying; it scales with
+the square of the exploration constant, as the measured thresholds do. Its price is paid only
+where honest newcomers arrive often.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -83,6 +85,10 @@ standard upper-confidence-bound rule (UCB)~\cite{auer2002finite} is not: its exp
 bonus depends on a lifetime observation count, so a participant observed often, long ago,
 looks well known no matter how stale its record is. Discounted UCB, sliding-window UCB
 \cite{garivier2011switching}, and discounted Thompson sampling~\cite{raj2017taming} are.
+The same optimism creates a second problem in an open network: it is what a participant buys by
+abandoning its identity and rejoining. Percentile sortition's imputed score is in effect a
+newcomer prior, and we show that a bandit given that prior, above a threshold we derive, keeps
+its gains without paying whitewashers.
 
 \paragraph*{Contributions}
 \begin{enumerate}
@@ -104,7 +110,9 @@ setting (Section~\ref{sec:deploy}).
 \item Uncertainty-directed rules give new identities unbounded optimism, which a
 whitewashing participant can exploit: undefended, every one of them loses to percentile
 sortition under attack. A newcomer prior at the very percentile that merit sortition already
-imputes makes D-UCB never worse than percentile sortition at any attack strength. It costs
+imputes makes D-UCB never worse than percentile sortition at any attack strength.
+Proposition~\ref{prop:n0} gives the prior strength above which a fresh identity is worth no more
+than a dropped one. The prior costs
 nothing in a pool without honest arrivals and gives up D-UCB's stationary advantage in one
 that has many (Section~\ref{sec:attack}).
 \end{enumerate}
@@ -452,11 +460,37 @@ never worse than percentile sortition at any attack strength in any setting
 $a=5\%$ and $10\%$ levels, not shown, are wins or equivalences too), and better at $a=20\%$
 in all four.
 
-The prior needed depends on the pool. D-UCB's bonus is $c\sqrt{\log(\sum_k N_k)/N_j}$, and in
-a long-lived pool with little discounting the total count is large, about $5\times10^4$ in the
-fixed pool without drift. A few pseudo-observations then still leave a newcomer far above the
-incumbents: there $n_0=3$ cuts the adversaries' share only from $28.8\%$ to $27.4\%$, while
-in the evolving pool it already wins under attack. Its price is paid only by honest newcomers.
+The prior needed depends on the pool, and the threshold can be stated exactly.
+
+\begin{proposition}[Newcomer threshold]\label{prop:n0}
+Under D-UCB with bonus constant $c$, let a fresh identity start with $n_0$ pseudo-observations at
+the imputed percentile $p$, let the cutoff $\kappa$ (the $N_{\mathrm{act}}$-th largest index) exceed $p$,
+and write $\Lambda=\log\max(\sum_kN_k,e)$. The newcomer is selected on arrival if and only if
+\begin{equation}\label{eq:n0}
+n_0\ <\ n_0^{*}=\frac{c^2\,\Lambda}{(\kappa-p)^2}.
+\end{equation}
+Without a prior ($n_0=0$) its index is infinite and every rejoin is selected. With $n_0\ge n_0^*$ it
+waits the re-examination time of Proposition~\ref{rem:stale} with $n_j=n_0$ and $\Delta=\kappa-p$,
+like any participant dropped with that record.
+\end{proposition}
+\begin{IEEEproof}
+The newcomer's estimate is $p$ and its count $n_0$, so its index is $p+c\sqrt{\Lambda/n_0}$, which
+exceeds $\kappa$ exactly when $n_0<c^2\Lambda/(\kappa-p)^2$. From then on its statistics evolve as
+those of an unobserved participant.
+\end{IEEEproof}
+
+Whitewashing therefore pays only while $n_0<n_0^*$: above it, a fresh identity is worth no more than
+a dropped one, and the staleness clock of Proposition~\ref{rem:stale} applies to both. The threshold
+scales with $c^2\Lambda$, which differs by a factor of about $65$ between the pools of
+Table~\ref{tab:attack}: in the fixed pool without drift the tuned $c=0.2$, $\gamma=1$, and the total
+count reaches about $5\times10^4$ ($\Lambda\approx10.8$), while the evolving pool's tuned $c=0.03$ and
+$\gamma=0.98$ cap $\Lambda$ at $\log(N_{\mathrm{act}}/(1-\gamma))\approx7.4$. The measurements follow:
+in the fixed pool $n_0=3$ cuts the adversaries' share only from $28.8\%$ to $27.4\%$ and $n_0=10$ to
+$11.5\%$, while in the evolving pool $n_0=1$ already cuts it from $26.5\%$ to $4.7\%$. Under drift the
+tuned discounts are faster ($\gamma=0.85$--$0.9$), the prior decays within a few epochs, and from
+$n_0=30$ on a residual share of $2.6$--$4.3\%$ remains, the re-examination that drift requires.
+
+The prior's price is paid only by honest newcomers.
 The fixed pool has none, so no $n_0$ costs anything there. In the evolving pool without drift,
 $n_0=30$ takes D-UCB's honest advantage over percentile sortition from $+8.5\times10^{-3}$ to
 equivalence, and smaller priors keep more of it but defend less.

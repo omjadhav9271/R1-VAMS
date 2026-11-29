@@ -8,6 +8,7 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{cite}
+\usepackage{xurl}
 
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -45,7 +46,9 @@ $32$--$49\%$ of the gain over random sortition and inverts the ranking of compet
 The damage is set by the ratio of observation noise to the spread of quality: negligible up to
 one, and up to $80\%$ of the gain at four. On the live Allora network, whose competitive topics
 sit near a ratio of four, the set the rule retains looks better than average on the scores that
-retained it and is not better on its next ones. Measured correctly, volatility-adaptive $P$ is
+retained it and is not better on its next ones; on $537$ Kaggle leaderboards, where private
+scores reveal the truth, the public top $10\%$ are inflated by half a noise unit, more where noise
+is large relative to spread. Measured correctly, volatility-adaptive $P$ is
 equivalent to a fixed $P$ at the same average in all $92$ variant--pool combinations and under
 drift, and a hindsight-tuned schedule gains at most $0.002$. The lesson is a protocol: score
 before you select.
@@ -98,7 +101,8 @@ of mechanisms in all four pools (Section~\ref{sec:consequences}); the damage is 
 $V/\sigma_Q\le1$ and $64$--$80\%$ at $V/\sigma_Q=4$ (Section~\ref{sec:when}).
 \item Evidence from the live Allora network: in its competitive topics the set retained by the
 rule looks better than average on the scores that retained it and is not better on its next
-ones, at a noise-to-spread ratio near $4$ (Section~\ref{sec:live}).
+ones, at a noise-to-spread ratio near $4$; on $537$ Kaggle competitions with a held-out
+private score, the inflation of the public top-$10\%$ grows with that ratio (Section~\ref{sec:live}).
 \item A correct re-evaluation of volatility-adaptive $P$: equivalent to a fixed $P$ at the same
 average in all $92$ variant--pool combinations and under drift, because its control signal is
 estimator noise; even a hindsight two-phase schedule gains at most $0.002$
@@ -461,7 +465,7 @@ $M_2$ pick, scored on $100$ disjoint seeds, in \%. $\sigma_Q=0.1$ throughout.}
 \input{tables/shift}
 \end{table}
 
-\subsection{On a live network}
+\subsection{In two real systems}
 \label{sec:live}
 The Allora network implements this model: its chain ranks an EMA ($\alpha=0.1$) of each
 inferer's score and updates the EMA of every inferer it did not score with a quantile of the
@@ -482,6 +486,23 @@ epoch-centred scores correlate at $0.05$--$0.07$ one epoch apart and at about $0
 the model without drift that is $V/\sigma_Q=\sqrt{(1-r)/r}\approx3.6$--$4.4$, the regime in which
 tuning on $M_2$ costs $64$--$80\%$ of the gain (Table~\ref{tab:shift}). This evidence is
 observational: Allora's scores are loss-based, and drift would also lower the correlation.
+
+\paragraph*{A system with a held-out truth} Allora never reveals true quality. Kaggle
+competitions do, approximately: teams are ranked during the contest by a public score on part of
+the test rows, and the same submission's private score on the remaining rows, revealed at the end,
+is an independent re-measurement, the analogue of $M_1$. From Meta Kaggle~\cite{metakaggle} we take
+every team's public-leaderboard submission in the $537$ competitions with at least $200$ teams, a
+known public share, and public and private scores that differ ($760{,}315$ teams). Within each,
+we measure the public top-$10\%$'s excess of public over private score relative to the median
+team, in units of the robust spread of that difference. The selected teams' public scores are
+inflated in $74\%$ of competitions, by a median of $0.49$ units ($95\%$ bootstrap interval over
+competitions $[0.40,0.60]$), and by $0.61$ $[0.51,0.75]$ for the top $1\%$. The inflation grows with the
+noise-to-spread ratio, estimated from the public share and the spread among the top half: a median of $0.24$ at
+$V/\sigma_Q<0.5$ ($249$ competitions), $0.53$, $0.60$ and $0.68$ in the bands up to $4$, and $0.75$
+above it ($192$). A Gaussian plug-in of Theorem~\ref{thm:pivot} predicts the direction but about
+$2.5$ times the magnitude (median ratio $0.40$); its inputs need a noise model the leaderboard
+does not reveal, so we use the theorem here only qualitatively. Teams also choose their public
+submission among their own, which adds a within-team selection on the same score.
 
 % ===========================================================================
 \section{Volatility-Adaptive $P$ Is Equivalent to Fixed $P$}
@@ -667,7 +688,8 @@ per-participant optimism changes the mechanism class; we study the latter separa
 
 \paragraph*{Limitations} All controlled results are simulations in the model
 of~\cite{kruijssen2024}, with latent quality fixed for life except in the drift experiment; the
-live-network evidence of Section~\ref{sec:live} is observational.
+real-system evidence of Section~\ref{sec:live} is observational, and on Kaggle the theorem's
+magnitude could be checked only through a Gaussian plug-in, which overpredicts.
 Theorem~\ref{thm:pivot} holds for any continuous noise law with finite variance, and we
 check it on four, but the size of the damage depends on the noise-to-spread ratio, which
 must be measured in each real system. Theorem~\ref{thm:pivot} requires retention to
@@ -684,7 +706,7 @@ report it as a case study of a general failure mode, not as an error in prior wo
 Scoring a selected set with the observations that selected it produces a bias equal to the noise
 variance times the pivotality of the fielded set. It grows with turnover, so it tracks any
 parameter that controls turnover; it is predictable, auditable from logs, and visible on a live
-network. In merit-based sortition it moved the apparent optimal percentile from $20$--$30\%$ to
+network and on public leaderboards. In merit-based sortition it moved the apparent optimal percentile from $20$--$30\%$ to
 $60$--$85\%$ and inverted the ranking of mechanisms. The remedy is simple: score before you
 select, and check against ground truth whenever you can.
 

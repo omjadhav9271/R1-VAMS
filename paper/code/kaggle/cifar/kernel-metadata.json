@@ -1,0 +1,13 @@
+{
+ "id": "omjadhav9271/r1vams-cifar-grid",
+ "title": "r1vams cifar grid",
+ "code_file": "cifar_grid.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}
